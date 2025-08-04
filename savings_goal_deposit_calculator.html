@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goal Calculator - How Much to Deposit - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 40px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 25%;
+            background: #9b59b6;
+            z-index: 2;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step.active {
+            border-color: #9b59b6;
+            color: #9b59b6;
+            background: #f4f1f7;
+        }
+
+        .step.completed {
+            background: #9b59b6;
+            color: white;
+            border-color: #9b59b6;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #9b59b6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background: #f1f1f1;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next,
+        .btn-submit {
+            background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+
+        .btn-next:hover,
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .section-title {
+            margin: 25px 0 15px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #f4f1f7;
+            border-left: 4px solid #9b59b6;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box h4 {
+            color: #9b59b6;
+            margin-bottom: 10px;
+        }
+
+        .contribution-chart {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .contribution-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .contribution-item:last-child {
+            border-bottom: none;
+        }
+
+        .contribution-frequency {
+            font-weight: 600;
+            color: #9b59b6;
+        }
+
+        .contribution-amount {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .progress-bar {
+                padding: 25px 20px;
+            }
+
+            .progress-line {
+                left: 20px;
+                right: 20px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Savings Goal Calculator - How Much to Deposit - Australia</h1>
+            <p>Calculate how much you need to save regularly to reach your financial goals</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+        </div>
+
+        <!-- Step 1: Savings Goal Details -->
+        <div class="form-container">
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Savings Goal Details</h2>
+                
+                <div class="info-box">
+                    <h4>What is a Deposit Calculator?</h4>
+                    <p>This calculator helps you determine how much you need to save regularly to reach your financial goal within a specific timeframe. Perfect for planning major purchases, emergency funds, or retirement savings.</p>
+                </div>
+
+                <form id="goalForm">
+                    <div class="form-group">
+                        <label>Savings Goal Amount:</label>
+                        <input type="number" name="goalAmount" placeholder="Enter your target amount" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Savings:</label>
+                        <input type="number" name="currentSavings" placeholder="Enter your current savings" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Timeframe to Reach Goal (Years):</label>
+                        <input type="number" name="timeframe" placeholder="Enter number of years" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annual Interest Rate (%):</label>
+                        <input type="number" name="interestRate" placeholder="Enter interest rate" step="0.1" value="2.5">
+                    </div>
+
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Savings Goal Details -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">Savings Goal Details</h2>
+                
+                <div class="info-box">
+                    <h4>What is a Deposit Calculator?</h4>
+                    <p>This calculator helps you determine how much you need to save regularly to reach your financial goal within a specific timeframe. Perfect for planning major purchases, emergency funds, or retirement savings.</p>
+                </div>
+
+                <form id="goalForm">
+                    <div class="form-group">
+                        <label>Savings Goal Amount:</label>
+                        <input type="number" name="goalAmount" placeholder="Enter your target amount" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Savings:</label>
+                        <input type="number" name="currentSavings" placeholder="Enter your current savings" step="0.01" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Timeframe to Reach Goal (Years):</label>
+                        <input type="number" name="timeframe" placeholder="Enter number of years" step="0.1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Annual Interest Rate (%):</label>
+                        <input type="number" name="interestRate" placeholder="Enter interest rate" step="0.1" value="2.5">
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Additional Factors -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Additional Factors</h2>
+                
+                <div class="info-box">
+                    <h4>Australian Savings Considerations</h4>
+                    <p>Consider factors that may affect your savings requirements, such as inflation, tax implications, and your preferred contribution frequency.</p>
+                </div>
+
+                <form id="factorsForm">
+                    <div class="form-group">
+                        <label>Inflation Rate (%):</label>
+                        <input type="number" name="inflationRate" placeholder="2.5" step="0.1" value="2.5">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expected Annual Income Increase (%):</label>
+                        <input type="number" name="incomeIncrease" placeholder="3.0" step="0.1" value="3.0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Additional One-time Contributions:</label>
+                        <input type="number" name="oneTimeContributions" placeholder="0" step="0.01" value="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Preferred Contribution Frequency:</label>
+                        <select name="contributionFrequency">
+                            <option value="monthly">Monthly</option>
+                            <option value="fortnightly">Fortnightly</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="annually">Annually</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Account Type:</label>
+                        <select name="accountType">
+                            <option value="savings">High-Interest Savings Account</option>
+                            <option value="term_deposit">Term Deposit</option>
+                            <option value="investment">Investment Account</option>
+                            <option value="superannuation">Superannuation</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(4)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 4: Personal Information -->
+            <div class="form-step" id="step4">
+                <h2 class="step-title">Personal Information</h2>
+                <div class="info-box">
+                    <h4>Why We Need Your Details</h4>
+                    <p>Your contact information helps us provide personalized deposit calculations and follow up with detailed savings strategies for reaching your financial goals.</p>
+                </div>
+                <form id="personalForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(3)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="calculateDepositAmount()">Calculate</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 5: Results -->
+            <div class="form-step" id="step5">
+                <h2 class="step-title">Your Deposit Requirements</h2>
+
+                <div class="result-card">
+                    <h3>Required Deposit Summary</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Monthly Deposit</div>
+                            <div class="result-value" id="monthlyDeposit">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Contributions</div>
+                            <div class="result-value" id="totalContributions">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Interest Earned</div>
+                            <div class="result-value" id="interestEarned">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Final Amount</div>
+                            <div class="result-value" id="finalAmount">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contribution-chart">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Contribution Breakdown</h3>
+                    <div id="contributionBreakdown">
+                        <!-- Contribution breakdown will be populated here -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Savings Strategy</h3>
+                    <div id="strategy">
+                        <!-- Strategy recommendations will be populated here -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f4f1f7; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #9b59b6;">Tips for Successful Saving</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>Set up automatic transfers on payday</li>
+                        <li>Start with a smaller amount and increase gradually</li>
+                        <li>Use windfalls (tax refunds, bonuses) for extra contributions</li>
+                        <li>Review and adjust your savings plan quarterly</li>
+                        <li>Consider high-interest savings accounts for better returns</li>
+                    </ul>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
+                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">
+                        Start Over
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store deposit calculation data
+        let depositData = null;
+
+        // Function to navigate between steps
+        function nextStep(step) {
+            // Hide current step
+            $('#step' + (step - 1)).removeClass('active');
+            // Show next step
+            $('#step' + step).addClass('active');
+            // Update progress bar
+            updateProgress(step);
+        }
+
+        function prevStep(step) {
+            // Hide current step
+            $('#step' + (step + 1)).removeClass('active');
+            // Show previous step
+            $('#step' + step).addClass('active');
+            // Update progress bar
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            
+            // Mark all steps up to current as completed
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            
+            // Mark current step as active
+            $('.step').eq(currentStep - 1).addClass('active');
+            
+            // Update progress line
+            const progressWidth = (currentStep - 1) * 25;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateDepositAmount() {
+            // Get form values
+            const goalAmount = parseFloat($('input[name="goalAmount"]').val()) || 0;
+            const currentSavings = parseFloat($('input[name="currentSavings"]').val()) || 0;
+            const timeframe = parseFloat($('input[name="timeframe"]').val()) || 0;
+            const interestRate = parseFloat($('input[name="interestRate"]').val()) || 0;
+            const inflationRate = parseFloat($('input[name="inflationRate"]').val()) || 0;
+            const incomeIncrease = parseFloat($('input[name="incomeIncrease"]').val()) || 0;
+            const oneTimeContributions = parseFloat($('input[name="oneTimeContributions"]').val()) || 0;
+            const contributionFrequency = $('select[name="contributionFrequency"]').val();
+            const accountType = $('select[name="accountType"]').val();
+
+            // Calculate adjusted goal amount for inflation
+            const adjustedGoalAmount = goalAmount * Math.pow(1 + inflationRate / 100, timeframe);
+            
+            // Calculate required monthly deposit using PMT formula
+            const monthlyRate = (interestRate - inflationRate) / 100 / 12;
+            const totalMonths = timeframe * 12;
+            const remainingAmount = adjustedGoalAmount - currentSavings - oneTimeContributions;
+            
+            let monthlyDeposit = 0;
+            if (remainingAmount > 0 && totalMonths > 0) {
+                if (monthlyRate === 0) {
+                    monthlyDeposit = remainingAmount / totalMonths;
+                } else {
+                    monthlyDeposit = (remainingAmount * monthlyRate) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+                }
+            }
+
+            // Calculate total contributions and interest
+            const totalContributions = monthlyDeposit * totalMonths + currentSavings + oneTimeContributions;
+            const interestEarned = adjustedGoalAmount - totalContributions;
+            const finalAmount = totalContributions + interestEarned;
+
+            depositData = {
+                goalAmount: goalAmount,
+                adjustedGoalAmount: adjustedGoalAmount,
+                currentSavings: currentSavings,
+                timeframe: timeframe,
+                interestRate: interestRate,
+                inflationRate: inflationRate,
+                monthlyDeposit: monthlyDeposit,
+                totalContributions: totalContributions,
+                interestEarned: interestEarned,
+                finalAmount: finalAmount,
+                contributionFrequency: contributionFrequency,
+                accountType: accountType,
+                oneTimeContributions: oneTimeContributions
+            };
+
+            showDepositResults();
+            nextStep(4);
+        }
+
+        function showDepositResults() {
+            if (depositData) {
+                // Update result values
+                document.getElementById('monthlyDeposit').textContent = '$' + depositData.monthlyDeposit.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('totalContributions').textContent = '$' + depositData.totalContributions.toLocaleString('en-AU', {maximumFractionDigits: 0});
+                document.getElementById('interestEarned').textContent = '$' + depositData.interestEarned.toLocaleString('en-AU', {maximumFractionDigits: 0});
+                document.getElementById('finalAmount').textContent = '$' + depositData.finalAmount.toLocaleString('en-AU', {maximumFractionDigits: 0});
+
+                // Show contribution breakdown
+                showContributionBreakdown();
+
+                // Show strategy recommendations
+                showStrategy();
+            }
+        }
+
+        function showContributionBreakdown() {
+            const frequencyMultipliers = {
+                'weekly': 4.33,
+                'fortnightly': 2.17,
+                'monthly': 1,
+                'quarterly': 0.33,
+                'annually': 0.083
+            };
+
+            const multiplier = frequencyMultipliers[depositData.contributionFrequency];
+            const adjustedDeposit = depositData.monthlyDeposit * multiplier;
+
+            let breakdownHTML = '';
+            
+            Object.keys(frequencyMultipliers).forEach(frequency => {
+                const freqMultiplier = frequencyMultipliers[frequency];
+                const amount = depositData.monthlyDeposit * freqMultiplier;
+                const isSelected = frequency === depositData.contributionFrequency;
+                
+                breakdownHTML += `
+                    <div class="contribution-item" style="${isSelected ? 'background: #f4f1f7; border-radius: 8px; padding: 10px;' : ''}">
+                        <div>
+                            <div class="contribution-frequency">${frequency.charAt(0).toUpperCase() + frequency.slice(1)}</div>
+                            <div>${frequency === 'weekly' ? 'Every week' : frequency === 'fortnightly' ? 'Every 2 weeks' : frequency === 'monthly' ? 'Every month' : frequency === 'quarterly' ? 'Every 3 months' : 'Every year'}</div>
+                        </div>
+                        <div class="contribution-amount">
+                            $${amount.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('contributionBreakdown').innerHTML = breakdownHTML;
+        }
+
+        function showStrategy() {
+            let strategyHTML = '';
+
+            if (depositData.monthlyDeposit > 1000) { // High deposit requirement
+                strategyHTML = `
+                    <p><strong>High Deposit Strategy:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Consider extending your timeframe to reduce monthly burden</li>
+                        <li>Look for ways to increase your income</li>
+                        <li>Review your goal amount - is it realistic?</li>
+                        <li>Consider investment options for higher returns</li>
+                        <li>Start with a smaller goal and build up gradually</li>
+                    </ul>
+                `;
+            } else if (depositData.monthlyDeposit > 500) { // Medium deposit requirement
+                strategyHTML = `
+                    <p><strong>Medium Deposit Strategy:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Set up automatic transfers to ensure consistency</li>
+                        <li>Look for high-interest savings accounts</li>
+                        <li>Consider term deposits for better rates</li>
+                        <li>Review your budget for additional savings opportunities</li>
+                        <li>Use windfalls for extra contributions</li>
+                    </ul>
+                `;
+            } else { // Low deposit requirement
+                strategyHTML = `
+                    <p><strong>Low Deposit Strategy:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Easy to achieve - consider increasing your goal</li>
+                        <li>Set up automatic transfers for convenience</li>
+                        <li>Look for high-interest savings accounts</li>
+                        <li>Consider additional savings goals</li>
+                        <li>Review progress monthly</li>
+                    </ul>
+                `;
+            }
+
+            document.getElementById('strategy').innerHTML = strategyHTML;
+        }
+
+        // Submit personal details to webhook
+        function submitPersonalDetails() {
+            const personalData = $('#personalForm').serialize();
+            
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: personalData,
+                success: function(response) {
+                    console.log('Personal details submitted successfully');
+                },
+                error: function() {
+                    console.error('Error submitting personal details');
+                }
+            });
+        }
+
+        // Initialize form
+        $(document).ready(function () {
+            // Set initial progress
+            updateProgress(1);
+
+            // Submit personal details when moving to results
+            $('.btn-next').click(function() {
+                if ($('#step4').hasClass('active')) {
+                    submitPersonalDetails();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html> 

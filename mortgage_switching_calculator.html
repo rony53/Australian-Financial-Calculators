@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mortgage Switching Calculator - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        header { background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%); color: white; text-align: center; padding: 25px 20px; }
+        header h1 { font-weight: 600; margin-bottom: 10px; font-size: 1.8rem; }
+        header p { opacity: 0.9; font-weight: 300; }
+        .progress-bar { display: flex; justify-content: space-between; padding: 25px 40px; position: relative; }
+        .progress-line { position: absolute; top: 50%; left: 40px; right: 40px; height: 4px; background: #e0e0e0; transform: translateY(-50%); z-index: 1; }
+        .progress-line::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 25%; background: #27ae60; z-index: 2; }
+        .step { width: 40px; height: 40px; border-radius: 50%; background: white; border: 3px solid #e0e0e0; display: flex; align-items: center; justify-content: center; color: #777; font-weight: 600; position: relative; z-index: 3; }
+        .step.active { border-color: #27ae60; color: #27ae60; background: #e8f5e9; }
+        .step.completed { background: #27ae60; color: white; border-color: #27ae60; }
+        .form-container { padding: 30px; }
+        .form-step { display: none; animation: fadeIn 0.5s ease; }
+        .form-step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .step-title { text-align: center; margin-bottom: 30px; color: #2c3e50; font-weight: 600; font-size: 1.4rem; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50; }
+        input, select, textarea { width: 100%; padding: 14px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; transition: all 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: #27ae60; outline: none; box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2); }
+        .btn-group { display: flex; justify-content: space-between; margin-top: 30px; }
+        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-prev { background: #f1f1f1; color: #333; }
+        .btn-prev:hover { background: #e0e0e0; }
+        .btn-next, .btn-submit { background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%); color: white; }
+        .btn-next:hover, .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .result-card { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; border-radius: 10px; padding: 25px; margin-top: 20px; }
+        .result-card h3 { margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .result-item { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-radius: 8px; padding: 15px; text-align: center; }
+        .result-value { font-size: 1.8rem; font-weight: 700; margin: 10px 0; color: #fff; }
+        .result-label { font-size: 0.9rem; opacity: 0.9; }
+        .info-box { background: #e8f5e9; border-left: 4px solid #27ae60; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
+        .info-box h4 { color: #27ae60; margin-bottom: 10px; }
+        .comparison-table { background: #f8f9fa; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .comparison-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0; }
+        .comparison-row:last-child { border-bottom: none; }
+        .comparison-label { font-weight: 600; color: #27ae60; }
+        .comparison-value { color: #666; font-size: 0.9rem; }
+        .savings-highlight { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; font-weight: 600; }
+        @media (max-width: 600px) { .progress-bar { padding: 25px 20px; } .progress-line { left: 20px; right: 20px; } .form-container { padding: 20px; } .btn-group { flex-direction: column; gap: 10px; } .btn { width: 100%; } .result-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Mortgage Switching Calculator - Australia</h1>
+            <p>Calculate the costs and benefits of switching your mortgage to a new lender</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+        </div>
+
+        <!-- Step 1: Current Mortgage Details -->
+        <div class="form-container">
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Current Mortgage Details</h2>
+                <div class="info-box">
+                    <h4>What is Mortgage Switching?</h4>
+                    <p>Mortgage switching involves refinancing your home loan with a new lender to get better rates, features, or terms. This calculator helps you determine if switching is financially beneficial.</p>
+                </div>
+                <form id="currentMortgageForm">
+                    <div class="form-group">
+                        <label>Current Loan Balance:</label>
+                        <input type="number" name="currentBalance" placeholder="Enter current loan balance" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Interest Rate (%):</label>
+                        <input type="number" name="currentRate" placeholder="Enter current interest rate" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Remaining Loan Term (Years):</label>
+                        <input type="number" name="remainingTerm" placeholder="Enter remaining term" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Monthly Repayment:</label>
+                        <input type="number" name="currentRepayment" placeholder="Enter current monthly payment" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Current Lender:</label>
+                        <select name="currentLender" required>
+                            <option value="">Select current lender</option>
+                            <option value="cba">Commonwealth Bank</option>
+                            <option value="westpac">Westpac</option>
+                            <option value="nab">NAB</option>
+                            <option value="anz">ANZ</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: New Mortgage Details -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">New Mortgage Details</h2>
+                <div class="info-box">
+                    <h4>New Lender Considerations</h4>
+                    <p>Compare the new mortgage terms with your current loan. Consider interest rates, fees, features, and any cashback offers when evaluating the switch.</p>
+                </div>
+                <form id="newMortgageForm">
+                    <div class="form-group">
+                        <label>New Interest Rate (%):</label>
+                        <input type="number" name="newRate" placeholder="Enter new interest rate" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Loan Term (Years):</label>
+                        <input type="number" name="newTerm" placeholder="Enter new loan term" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>New Lender:</label>
+                        <select name="newLender" required>
+                            <option value="">Select new lender</option>
+                            <option value="cba">Commonwealth Bank</option>
+                            <option value="westpac">Westpac</option>
+                            <option value="nab">NAB</option>
+                            <option value="anz">ANZ</option>
+                            <option value="ing">ING Direct</option>
+                            <option value="ubank">Ubank</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cashback Offer:</label>
+                        <input type="number" name="cashbackOffer" placeholder="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>New Loan Features:</label>
+                        <select name="newFeatures" multiple>
+                            <option value="offset">Offset Account</option>
+                            <option value="redraw">Redraw Facility</option>
+                            <option value="fixed">Fixed Rate Option</option>
+                            <option value="split">Split Loan Option</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Personal Information -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Personal Information</h2>
+                <div class="info-box">
+                    <h4>Why We Need Your Details</h4>
+                    <p>Your contact information helps us provide personalized switching recommendations and follow up with detailed analysis of your mortgage switch options.</p>
+                </div>
+                <form id="personalForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="calculateMortgageSwitch()">Calculate</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 4: Results -->
+            <div class="form-step" id="step4">
+                <h2 class="step-title">Your Mortgage Switching Analysis</h2>
+                <div class="result-card">
+                    <h3>Switching Summary</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Monthly Savings</div>
+                            <div class="result-value" id="monthlySavings">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Annual Savings</div>
+                            <div class="result-value" id="annualSavings">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Break-even Time</div>
+                            <div class="result-value" id="breakEvenTime">0 months</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Savings (5 years)</div>
+                            <div class="result-value" id="totalSavings">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-table">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Current vs New Mortgage Comparison</h3>
+                    <div id="mortgageComparison"></div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Switching Recommendations</h3>
+                    <div id="recommendations"></div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #27ae60;">Australian Mortgage Switching Tips</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>Compare rates from multiple lenders before switching</li>
+                        <li>Consider all fees including application, valuation, and legal costs</li>
+                        <li>Check for early exit fees on your current loan</li>
+                        <li>Ensure the new loan features meet your needs</li>
+                        <li>Factor in cashback offers and promotional rates</li>
+                    </ul>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
+                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">Start Over</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let switchData = null;
+
+        function nextStep(step) {
+            $('#step' + (step - 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+        }
+
+        function prevStep(step) {
+            $('#step' + (step + 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            $('.step').eq(currentStep - 1).addClass('active');
+            const progressWidth = (currentStep - 1) * 25;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateMortgageSwitch() {
+            const currentBalance = parseFloat($('input[name="currentBalance"]').val()) || 0;
+            const currentRate = parseFloat($('input[name="currentRate"]').val()) || 0;
+            const remainingTerm = parseFloat($('input[name="remainingTerm"]').val()) || 0;
+            const currentRepayment = parseFloat($('input[name="currentRepayment"]').val()) || 0;
+            const newRate = parseFloat($('input[name="newRate"]').val()) || 0;
+            const newTerm = parseFloat($('input[name="newTerm"]').val()) || 0;
+            const cashbackOffer = parseFloat($('input[name="cashbackOffer"]').val()) || 0;
+
+            // Calculate new monthly repayment
+            const monthlyRate = newRate / 100 / 12;
+            const totalMonths = newTerm * 12;
+            let newRepayment = 0;
+            
+            if (monthlyRate > 0) {
+                newRepayment = (currentBalance * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
+                              (Math.pow(1 + monthlyRate, totalMonths) - 1);
+            } else {
+                newRepayment = currentBalance / totalMonths;
+            }
+
+            // Calculate savings
+            const monthlySavings = currentRepayment - newRepayment;
+            const annualSavings = monthlySavings * 12;
+
+            // Estimate switching costs (typical Australian costs)
+            const switchingCosts = 1500; // Application, valuation, legal fees
+            const breakEvenMonths = switchingCosts / monthlySavings;
+
+            // Calculate total savings over 5 years
+            const totalSavings = (annualSavings * 5) - switchingCosts + cashbackOffer;
+
+            switchData = {
+                currentBalance, currentRate, remainingTerm, currentRepayment,
+                newRate, newTerm, cashbackOffer, newRepayment,
+                monthlySavings, annualSavings, switchingCosts, breakEvenMonths, totalSavings
+            };
+
+            showSwitchResults();
+            nextStep(4);
+        }
+
+        function showSwitchResults() {
+            if (switchData) {
+                document.getElementById('monthlySavings').textContent = '$' + switchData.monthlySavings.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('annualSavings').textContent = '$' + switchData.annualSavings.toLocaleString('en-AU', {maximumFractionDigits: 0});
+                document.getElementById('breakEvenTime').textContent = switchData.breakEvenMonths > 0 ? Math.ceil(switchData.breakEvenMonths) + ' months' : 'N/A';
+                document.getElementById('totalSavings').textContent = '$' + switchData.totalSavings.toLocaleString('en-AU', {maximumFractionDigits: 0});
+
+                showMortgageComparison();
+                showRecommendations();
+            }
+        }
+
+        function showMortgageComparison() {
+            const currentLender = $('select[name="currentLender"]').val();
+            const newLender = $('select[name="newLender"]').val();
+            const newFeatures = $('select[name="newFeatures"]').val() || [];
+
+            let comparisonHTML = '';
+            
+            const comparisons = [
+                { label: 'Monthly Repayment', current: switchData.currentRepayment, new: switchData.newRepayment, format: 'currency' },
+                { label: 'Interest Rate', current: switchData.currentRate, new: switchData.newRate, format: 'percentage' },
+                { label: 'Loan Term', current: switchData.remainingTerm, new: switchData.newTerm, format: 'years' },
+                { label: 'Monthly Savings', current: 0, new: switchData.monthlySavings, format: 'currency' },
+                { label: 'Annual Savings', current: 0, new: switchData.annualSavings, format: 'currency' }
+            ];
+
+            comparisons.forEach(comparison => {
+                let currentValue, newValue;
+                
+                if (comparison.format === 'currency') {
+                    currentValue = '$' + comparison.current.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    newValue = '$' + comparison.new.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                } else if (comparison.format === 'percentage') {
+                    currentValue = comparison.current.toFixed(2) + '%';
+                    newValue = comparison.new.toFixed(2) + '%';
+                } else if (comparison.format === 'years') {
+                    currentValue = comparison.current.toFixed(1) + ' years';
+                    newValue = comparison.new.toFixed(1) + ' years';
+                }
+
+                const isSavings = comparison.label.includes('Savings');
+                const savingsClass = isSavings && comparison.new > 0 ? 'savings-highlight' : '';
+                
+                comparisonHTML += `
+                    <div class="comparison-row" style="${savingsClass ? 'background: #e8f5e9; border-radius: 8px; padding: 10px;' : ''}">
+                        <div class="comparison-label">${comparison.label}</div>
+                        <div style="display: flex; gap: 20px;">
+                            <div class="comparison-value">Current: ${currentValue}</div>
+                            <div class="comparison-value">New: ${newValue}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Add switching costs
+            comparisonHTML += `
+                <div class="comparison-row">
+                    <div class="comparison-label">Switching Costs</div>
+                    <div class="comparison-value">$${switchData.switchingCosts.toLocaleString('en-AU')}</div>
+                </div>
+            `;
+
+            if (switchData.cashbackOffer > 0) {
+                comparisonHTML += `
+                    <div class="comparison-row savings-highlight" style="background: #e8f5e9; border-radius: 8px; padding: 10px;">
+                        <div class="comparison-label">Cashback Offer</div>
+                        <div class="comparison-value">$${switchData.cashbackOffer.toLocaleString('en-AU')}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('mortgageComparison').innerHTML = comparisonHTML;
+        }
+
+        function showRecommendations() {
+            let recommendationsHTML = '';
+
+            if (switchData.monthlySavings > 0) {
+                recommendationsHTML = `
+                    <p><strong>Switching is Beneficial:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>You'll save $${switchData.monthlySavings.toFixed(2)} per month</li>
+                        <li>Annual savings of $${switchData.annualSavings.toFixed(2)}</li>
+                        <li>Break-even in ${Math.ceil(switchData.breakEvenMonths)} months</li>
+                        <li>Total 5-year savings: $${switchData.totalSavings.toFixed(2)}</li>
+                    </ul>
+                `;
+            } else {
+                recommendationsHTML = `
+                    <p><strong>Switching May Not Be Beneficial:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Higher monthly payments with new loan</li>
+                        <li>Consider if new features justify the cost</li>
+                        <li>Review if promotional rates are temporary</li>
+                        <li>Compare with other lenders for better deals</li>
+                    </ul>
+                `;
+            }
+
+            if (switchData.cashbackOffer > 0) {
+                recommendationsHTML += `
+                    <p style="margin-top: 15px;"><strong>Cashback Benefits:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Immediate cash benefit of $${switchData.cashbackOffer.toFixed(2)}</li>
+                        <li>Reduces effective switching costs</li>
+                        <li>Can be used for other expenses or savings</li>
+                    </ul>
+                `;
+            }
+
+            const newFeatures = $('select[name="newFeatures"]').val() || [];
+            if (newFeatures.length > 0) {
+                recommendationsHTML += `
+                    <p style="margin-top: 15px;"><strong>New Loan Features:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        ${newFeatures.map(feature => `<li>${feature.charAt(0).toUpperCase() + feature.slice(1)}</li>`).join('')}
+                    </ul>
+                `;
+            }
+
+            document.getElementById('recommendations').innerHTML = recommendationsHTML;
+        }
+
+        function submitPersonalDetails() {
+            const personalData = $('#personalForm').serialize();
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: personalData,
+                success: function(response) { console.log('Personal details submitted successfully'); },
+                error: function() { console.error('Error submitting personal details'); }
+            });
+        }
+
+        $(document).ready(function () {
+            updateProgress(1);
+            $('.btn-next').click(function() {
+                if ($('#step3').hasClass('active')) {
+                    submitPersonalDetails();
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

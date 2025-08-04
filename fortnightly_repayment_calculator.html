@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortnightly Repayment Calculator - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: #333; line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; }
+        header { background: linear-gradient(90deg, #3498db 0%, #2980b9 100%); color: white; text-align: center; padding: 25px 20px; }
+        header h1 { font-weight: 600; margin-bottom: 10px; font-size: 1.8rem; }
+        header p { opacity: 0.9; font-weight: 300; }
+        .progress-bar { display: flex; justify-content: space-between; padding: 25px 40px; position: relative; }
+        .progress-line { position: absolute; top: 50%; left: 40px; right: 40px; height: 4px; background: #e0e0e0; transform: translateY(-50%); z-index: 1; }
+        .progress-line::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 25%; background: #3498db; z-index: 2; }
+        .step { width: 40px; height: 40px; border-radius: 50%; background: white; border: 3px solid #e0e0e0; display: flex; align-items: center; justify-content: center; color: #777; font-weight: 600; position: relative; z-index: 3; }
+        .step.active { border-color: #3498db; color: #3498db; background: #e1f0fa; }
+        .step.completed { background: #3498db; color: white; border-color: #3498db; }
+        .form-container { padding: 30px; }
+        .form-step { display: none; animation: fadeIn 0.5s ease; }
+        .form-step.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .step-title { text-align: center; margin-bottom: 30px; color: #2c3e50; font-weight: 600; font-size: 1.4rem; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50; }
+        input, select, textarea { width: 100%; padding: 14px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; transition: all 0.3s; }
+        input:focus, select:focus, textarea:focus { border-color: #3498db; outline: none; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2); }
+        .btn-group { display: flex; justify-content: space-between; margin-top: 30px; }
+        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-prev { background: #f1f1f1; color: #333; }
+        .btn-prev:hover { background: #e0e0e0; }
+        .btn-next, .btn-submit { background: linear-gradient(90deg, #3498db 0%, #2980b9 100%); color: white; }
+        .btn-next:hover, .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        .result-card { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border-radius: 10px; padding: 25px; margin-top: 20px; }
+        .result-card h3 { margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .result-item { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-radius: 8px; padding: 15px; text-align: center; }
+        .result-value { font-size: 1.8rem; font-weight: 700; margin: 10px 0; color: #fff; }
+        .result-label { font-size: 0.9rem; opacity: 0.9; }
+        .info-box { background: #e1f0fa; border-left: 4px solid #3498db; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
+        .info-box h4 { color: #3498db; margin-bottom: 10px; }
+        .comparison-table { background: #f8f9fa; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .comparison-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0; }
+        .comparison-row:last-child { border-bottom: none; }
+        .frequency-label { font-weight: 600; color: #3498db; }
+        .repayment-amount { color: #666; font-size: 0.9rem; }
+        .savings-highlight { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; font-weight: 600; }
+        @media (max-width: 600px) { .progress-bar { padding: 25px 20px; } .progress-line { left: 20px; right: 20px; } .form-container { padding: 20px; } .btn-group { flex-direction: column; gap: 10px; } .btn { width: 100%; } .result-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Fortnightly Repayment Calculator - Australia</h1>
+            <p>Calculate your fortnightly loan repayments and compare with other payment frequencies</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+        </div>
+
+        <!-- Step 1: Loan Details -->
+        <div class="form-container">
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Loan Details</h2>
+                <div class="info-box">
+                    <h4>What are Fortnightly Repayments?</h4>
+                    <p>Fortnightly repayments are made every two weeks (26 payments per year). This frequency can help you pay off your loan faster and save on interest compared to monthly payments.</p>
+                </div>
+                <form id="loanForm">
+                    <div class="form-group">
+                        <label>Loan Amount:</label>
+                        <input type="number" name="loanAmount" placeholder="Enter loan amount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Interest Rate (% per annum):</label>
+                        <input type="number" name="interestRate" placeholder="Enter interest rate" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Term (Years):</label>
+                        <input type="number" name="loanTerm" placeholder="Enter loan term" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Loan Type:</label>
+                        <select name="loanType" required>
+                            <option value="">Select loan type</option>
+                            <option value="principal_interest">Principal & Interest</option>
+                            <option value="interest_only">Interest Only</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Additional Options -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">Additional Options</h2>
+                <div class="info-box">
+                    <h4>Australian Loan Considerations</h4>
+                    <p>Consider factors that may affect your fortnightly repayments, such as offset accounts, redraw facilities, and early repayment options.</p>
+                </div>
+                <form id="optionsForm">
+                    <div class="form-group">
+                        <label>Offset Account Balance:</label>
+                        <input type="number" name="offsetBalance" placeholder="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Additional Fortnightly Payment:</label>
+                        <input type="number" name="additionalPayment" placeholder="0" step="0.01" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Lender Type:</label>
+                        <select name="lenderType">
+                            <option value="major_bank">Major Bank</option>
+                            <option value="regional_bank">Regional Bank</option>
+                            <option value="credit_union">Credit Union</option>
+                            <option value="non_bank">Non-Bank Lender</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Personal Information -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Personal Information</h2>
+                <div class="info-box">
+                    <h4>Why We Need Your Details</h4>
+                    <p>Your contact information helps us provide personalized fortnightly repayment analysis and follow up with detailed loan optimization strategies.</p>
+                </div>
+                <form id="personalForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="calculateFortnightlyRepayment()">Calculate</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 4: Results -->
+            <div class="form-step" id="step4">
+                <h2 class="step-title">Your Fortnightly Repayment Results</h2>
+                <div class="result-card">
+                    <h3>Fortnightly Repayment Summary</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Fortnightly Repayment</div>
+                            <div class="result-value" id="fortnightlyRepayment">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Monthly Equivalent</div>
+                            <div class="result-value" id="monthlyEquivalent">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Interest Paid</div>
+                            <div class="result-value" id="totalInterest">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Interest Savings</div>
+                            <div class="result-value" id="interestSavings">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-table">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Payment Frequency Comparison</h3>
+                    <div id="frequencyComparison"></div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Benefits of Fortnightly Repayments</h3>
+                    <div id="benefits"></div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #e1f0fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #3498db;">Australian Loan Tips</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>Fortnightly payments align with most Australian pay cycles</li>
+                        <li>Consider offset accounts to reduce interest charges</li>
+                        <li>Check for early repayment penalties on fixed loans</li>
+                        <li>Use redraw facilities for emergency access to funds</li>
+                        <li>Compare rates between major banks and non-bank lenders</li>
+                    </ul>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
+                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">Start Over</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let repaymentData = null;
+
+        function nextStep(step) {
+            $('#step' + (step - 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+        }
+
+        function prevStep(step) {
+            $('#step' + (step + 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            $('.step').eq(currentStep - 1).addClass('active');
+            const progressWidth = (currentStep - 1) * 25;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateFortnightlyRepayment() {
+            const loanAmount = parseFloat($('input[name="loanAmount"]').val()) || 0;
+            const interestRate = parseFloat($('input[name="interestRate"]').val()) || 0;
+            const loanTerm = parseFloat($('input[name="loanTerm"]').val()) || 0;
+            const loanType = $('select[name="loanType"]').val();
+            const offsetBalance = parseFloat($('input[name="offsetBalance"]').val()) || 0;
+            const additionalPayment = parseFloat($('input[name="additionalPayment"]').val()) || 0;
+
+            const effectiveLoanAmount = Math.max(0, loanAmount - offsetBalance);
+            const fortnightlyRate = interestRate / 100 / 26;
+            const totalFortnights = loanTerm * 26;
+
+            let fortnightlyRepayment = 0;
+            let totalInterest = 0;
+
+            if (loanType === 'principal_interest') {
+                if (fortnightlyRate > 0) {
+                    fortnightlyRepayment = (effectiveLoanAmount * fortnightlyRate * Math.pow(1 + fortnightlyRate, totalFortnights)) / 
+                                          (Math.pow(1 + fortnightlyRate, totalFortnights) - 1);
+                } else {
+                    fortnightlyRepayment = effectiveLoanAmount / totalFortnights;
+                }
+                fortnightlyRepayment += additionalPayment;
+                totalInterest = (fortnightlyRepayment * totalFortnights) - effectiveLoanAmount;
+            } else if (loanType === 'interest_only') {
+                fortnightlyRepayment = (effectiveLoanAmount * interestRate / 100) / 26;
+                fortnightlyRepayment += additionalPayment;
+                totalInterest = (effectiveLoanAmount * interestRate / 100) * loanTerm;
+            }
+
+            const monthlyEquivalent = fortnightlyRepayment * 26 / 12;
+
+            repaymentData = {
+                loanAmount, effectiveLoanAmount, interestRate, loanTerm, loanType,
+                offsetBalance, additionalPayment, fortnightlyRepayment, monthlyEquivalent, totalInterest
+            };
+
+            showRepaymentResults();
+            nextStep(4);
+        }
+
+        function showRepaymentResults() {
+            if (repaymentData) {
+                document.getElementById('fortnightlyRepayment').textContent = '$' + repaymentData.fortnightlyRepayment.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('monthlyEquivalent').textContent = '$' + repaymentData.monthlyEquivalent.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                document.getElementById('totalInterest').textContent = '$' + repaymentData.totalInterest.toLocaleString('en-AU', {maximumFractionDigits: 0});
+                
+                // Calculate interest savings vs monthly
+                const monthlyRate = repaymentData.interestRate / 100 / 12;
+                const totalMonths = repaymentData.loanTerm * 12;
+                let monthlyRepayment = 0;
+                if (repaymentData.loanType === 'principal_interest') {
+                    if (monthlyRate > 0) {
+                        monthlyRepayment = (repaymentData.effectiveLoanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
+                                          (Math.pow(1 + monthlyRate, totalMonths) - 1);
+                    } else {
+                        monthlyRepayment = repaymentData.effectiveLoanAmount / totalMonths;
+                    }
+                } else {
+                    monthlyRepayment = (repaymentData.effectiveLoanAmount * repaymentData.interestRate / 100) / 12;
+                }
+                
+                const monthlySavings = repaymentData.monthlyEquivalent - monthlyRepayment;
+                const annualSavings = monthlySavings * 12;
+                const totalSavings = annualSavings * repaymentData.loanTerm;
+                
+                document.getElementById('interestSavings').textContent = '$' + totalSavings.toLocaleString('en-AU', {maximumFractionDigits: 0});
+
+                showFrequencyComparison();
+                showBenefits();
+            }
+        }
+
+        function showFrequencyComparison() {
+            const monthlyRate = repaymentData.interestRate / 100 / 12;
+            const totalMonths = repaymentData.loanTerm * 12;
+            
+            let monthlyRepayment = 0;
+            if (repaymentData.loanType === 'principal_interest') {
+                if (monthlyRate > 0) {
+                    monthlyRepayment = (repaymentData.effectiveLoanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
+                                      (Math.pow(1 + monthlyRate, totalMonths) - 1);
+                } else {
+                    monthlyRepayment = repaymentData.effectiveLoanAmount / totalMonths;
+                }
+            } else {
+                monthlyRepayment = (repaymentData.effectiveLoanAmount * repaymentData.interestRate / 100) / 12;
+            }
+
+            const weeklyRepayment = monthlyRepayment * 12 / 52;
+            const yearlyRepayment = monthlyRepayment * 12;
+
+            const frequencies = [
+                { name: 'Weekly', amount: weeklyRepayment, description: 'Every week (52 payments/year)' },
+                { name: 'Fortnightly', amount: repaymentData.fortnightlyRepayment, description: 'Every 2 weeks (26 payments/year)' },
+                { name: 'Monthly', amount: monthlyRepayment, description: 'Every month (12 payments/year)' },
+                { name: 'Yearly', amount: yearlyRepayment, description: 'Once per year' }
+            ];
+
+            let comparisonHTML = '';
+            frequencies.forEach(frequency => {
+                const isFortnightly = frequency.name === 'Fortnightly';
+                const savings = isFortnightly ? (monthlyRepayment - (repaymentData.fortnightlyRepayment * 26 / 12)) : 0;
+                
+                comparisonHTML += `
+                    <div class="comparison-row" style="${isFortnightly ? 'background: #e1f0fa; border-radius: 8px; padding: 10px;' : ''}">
+                        <div>
+                            <div class="frequency-label">${frequency.name}</div>
+                            <div>${frequency.description}</div>
+                            ${isFortnightly && savings > 0 ? `<div class="savings-highlight">Saves $${savings.toFixed(2)} per month vs monthly</div>` : ''}
+                        </div>
+                        <div class="repayment-amount">
+                            $${frequency.amount.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('frequencyComparison').innerHTML = comparisonHTML;
+        }
+
+        function showBenefits() {
+            const monthlyEquivalent = repaymentData.fortnightlyRepayment * 26 / 12;
+            const monthlyRate = repaymentData.interestRate / 100 / 12;
+            const totalMonths = repaymentData.loanTerm * 12;
+            
+            let monthlyRepayment = 0;
+            if (repaymentData.loanType === 'principal_interest') {
+                if (monthlyRate > 0) {
+                    monthlyRepayment = (repaymentData.effectiveLoanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
+                                      (Math.pow(1 + monthlyRate, totalMonths) - 1);
+                } else {
+                    monthlyRepayment = repaymentData.effectiveLoanAmount / totalMonths;
+                }
+            } else {
+                monthlyRepayment = (repaymentData.effectiveLoanAmount * repaymentData.interestRate / 100) / 12;
+            }
+
+            const monthlySavings = monthlyEquivalent - monthlyRepayment;
+            const annualSavings = monthlySavings * 12;
+            const totalSavings = annualSavings * repaymentData.loanTerm;
+
+            let benefitsHTML = '';
+            if (monthlySavings > 0) {
+                benefitsHTML = `
+                    <p><strong>Financial Benefits:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Monthly savings: $${monthlySavings.toFixed(2)}</li>
+                        <li>Annual savings: $${annualSavings.toFixed(2)}</li>
+                        <li>Total savings over loan term: $${totalSavings.toFixed(2)}</li>
+                    </ul>
+                `;
+            } else {
+                benefitsHTML = `
+                    <p><strong>Benefits of Fortnightly Payments:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Aligns with most Australian pay cycles</li>
+                        <li>More frequent payments reduce interest accumulation</li>
+                        <li>Easier budgeting with regular smaller payments</li>
+                        <li>Potential for early loan payoff</li>
+                    </ul>
+                `;
+            }
+
+            if (repaymentData.offsetBalance > 0) {
+                benefitsHTML += `
+                    <p style="margin-top: 15px;"><strong>Offset Account Benefits:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Reduced interest charges on $${repaymentData.offsetBalance.toLocaleString('en-AU')} of your loan</li>
+                        <li>Maintain access to your savings</li>
+                        <li>Tax-effective way to reduce loan costs</li>
+                    </ul>
+                `;
+            }
+
+            document.getElementById('benefits').innerHTML = benefitsHTML;
+        }
+
+        function submitPersonalDetails() {
+            const personalData = $('#personalForm').serialize();
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: personalData,
+                success: function(response) { console.log('Personal details submitted successfully'); },
+                error: function() { console.error('Error submitting personal details'); }
+            });
+        }
+
+        $(document).ready(function () {
+            updateProgress(1);
+            $('.btn-next').click(function() {
+                if ($('#step3').hasClass('active')) {
+                    submitPersonalDetails();
+                }
+            });
+        });
+    </script>
+</body>
+</html> 

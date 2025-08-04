@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extra Repayment Calculator - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #16a085 0%, #1abc9c 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 40px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 33%;
+            background: #16a085;
+            z-index: 2;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step.active {
+            border-color: #16a085;
+            color: #16a085;
+            background: #e8f6f3;
+        }
+
+        .step.completed {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #16a085;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(22, 160, 133, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background: #f1f1f1;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(90deg, #16a085 0%, #1abc9c 100%);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #16a085 0%, #1abc9c 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .comparison-table {
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 12px;
+            text-align: right;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .comparison-table th {
+            background: #16a085;
+            color: white;
+            font-weight: 600;
+        }
+
+        .comparison-table th:first-child,
+        .comparison-table td:first-child {
+            text-align: left;
+        }
+
+        .comparison-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .savings-breakdown {
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: #16a085;
+            font-size: 1.1rem;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .info-box h5 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #424242;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .progress-bar { padding: 25px 20px; }
+            .progress-line { left: 20px; right: 20px; }
+            .form-container { padding: 20px; }
+            .btn-group { flex-direction: column; gap: 10px; }
+            .btn { width: 100%; }
+            .result-grid { grid-template-columns: 1fr; }
+            .breakdown-item { flex-direction: column; gap: 5px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Extra Repayment Calculator</h1>
+            <p>See how extra repayments can save you thousands on your home loan</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+        </div>
+
+        <div class="form-container">
+            <!-- Step 1: Loan Details Form -->
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Your Current Loan Details</h2>
+                <form id="loanForm">
+                    <div class="form-group">
+                        <label>Current Loan Balance (AUD):</label>
+                        <input type="text" name="loanBalance" value="$500,000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interest Rate (% per annum):</label>
+                        <input type="number" name="interestRate" value="5.5" step="0.01" min="0.1" max="20" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Remaining Loan Term (years):</label>
+                        <select name="loanTerm" required>
+                            <option value="25">25 years</option>
+                            <option value="30" selected>30 years</option>
+                            <option value="20">20 years</option>
+                            <option value="15">15 years</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Monthly Repayment (AUD):</label>
+                        <input type="text" name="currentRepayment" value="$2,800" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Extra Repayment Amount (AUD):</label>
+                        <input type="text" name="extraRepayment" value="$500" required>
+                        <small style="color: #666;">How much extra can you pay each month?</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Extra Repayment Frequency:</label>
+                        <select name="repaymentFrequency" required>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="fortnightly">Fortnightly</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="annually">Annually</option>
+                        </select>
+                    </div>
+
+                    <div class="info-box">
+                        <h5>💡 Extra Repayment Benefits</h5>
+                        <p>• Reduce your loan term significantly<br>
+                        • Save thousands in interest payments<br>
+                        • Build equity faster<br>
+                        • Achieve financial freedom sooner</p>
+                    </div>
+
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="calculateExtraRepayment()">Calculate Savings</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Contact Details -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">Get Your Repayment Strategy</h2>
+                <div class="success-message">
+                    ✅ Your extra repayment analysis is complete!
+                </div>
+                <p style="text-align: center; margin-bottom: 30px;">
+                    Enter your details below to receive a detailed repayment strategy and loan optimization advice
+                </p>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Current Lender:</label>
+                        <select name="currentLender">
+                            <option value="">Select your current lender</option>
+                            <option value="cba">Commonwealth Bank</option>
+                            <option value="westpac">Westpac</option>
+                            <option value="nab">NAB</option>
+                            <option value="anz">ANZ</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Strategy</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Results -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Your Extra Repayment Analysis</h2>
+
+                <div class="result-card">
+                    <h3>Savings Summary</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Interest Saved</div>
+                            <div class="result-value" id="interestSaved">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Time Saved</div>
+                            <div class="result-value" id="timeSaved">0 years</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">New Loan Term</div>
+                            <div class="result-value" id="newLoanTerm">0 years</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Extra Paid</div>
+                            <div class="result-value" id="totalExtraPaid">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-table">
+                    <h4 style="margin-bottom: 15px; color: #2c3e50;">Before vs After Comparison</h4>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Details</th>
+                                <th>Current Plan</th>
+                                <th>With Extra Repayments</th>
+                                <th>Difference</th>
+                            </tr>
+                        </thead>
+                        <tbody id="comparisonTable">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="savings-breakdown">
+                    <h4 style="margin-bottom: 15px; color: #2c3e50;">Detailed Breakdown</h4>
+                    <div class="breakdown-item">
+                        <span>Original Loan Term:</span>
+                        <span id="originalTerm">0 years</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>New Loan Term:</span>
+                        <span id="newTerm">0 years</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Years Saved:</span>
+                        <span id="yearsSaved">0 years</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Total Interest Paid (Original):</span>
+                        <span id="originalInterest">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Total Interest Paid (New):</span>
+                        <span id="newInterest">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Interest Savings:</span>
+                        <span id="interestSavings">$0</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Next Steps</h3>
+                    <p style="margin-bottom: 15px;">
+                        <strong>Thank you for using our calculator!</strong> One of our mortgage specialists will contact you within
+                        24 hours to discuss your extra repayment strategy and loan optimization options.
+                    </p>
+                    <p>
+                        <strong>What we can help you with:</strong>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Implementing extra repayment strategies</li>
+                        <li>Refinancing to better rates</li>
+                        <li>Setting up offset accounts</li>
+                        <li>Optimizing your loan structure</li>
+                    </ul>
+                    </p>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">Go Back</button>
+                    <button type="button" class="btn" style="background: #27ae60; color: white;"
+                        onclick="location.reload()">
+                        Calculate Another Scenario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store calculation data
+        let repaymentData = null;
+
+        // Function to navigate between steps
+        function nextStep(step) {
+            $('#step' + (step - 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+
+            if (step === 3) {
+                showResults();
+            }
+        }
+
+        function prevStep(step) {
+            $('#step' + (step + 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            
+            $('.step').eq(currentStep - 1).addClass('active');
+            
+            const progressWidth = (currentStep - 1) * 33.33;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateExtraRepayment() {
+            // Get form values
+            const loanBalance = parseFloat($('input[name="loanBalance"]').val().replace(/[^0-9.-]+/g, ''));
+            const interestRate = parseFloat($('input[name="interestRate"]').val());
+            const loanTerm = parseInt($('select[name="loanTerm"]').val());
+            const currentRepayment = parseFloat($('input[name="currentRepayment"]').val().replace(/[^0-9.-]+/g, ''));
+            const extraRepayment = parseFloat($('input[name="extraRepayment"]').val().replace(/[^0-9.-]+/g, ''));
+            const frequency = $('select[name="repaymentFrequency"]').val();
+
+            // Validate inputs
+            if (!loanBalance || !interestRate || !loanTerm || !currentRepayment || !extraRepayment) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            // Show loading state
+            $('#step1 button').prop('disabled', true).text('Calculating...');
+
+            // Calculate original loan details
+            const monthlyRate = interestRate / 100 / 12;
+            const totalPayments = loanTerm * 12;
+            
+            // Calculate original total interest
+            const originalTotalRepayments = currentRepayment * totalPayments;
+            const originalTotalInterest = originalTotalRepayments - loanBalance;
+
+            // Calculate new repayment amount
+            let extraAmount = extraRepayment;
+            
+            // Adjust for frequency
+            switch(frequency) {
+                case 'weekly':
+                    extraAmount = extraRepayment * 52 / 12;
+                    break;
+                case 'fortnightly':
+                    extraAmount = extraRepayment * 26 / 12;
+                    break;
+                case 'quarterly':
+                    extraAmount = extraRepayment / 3;
+                    break;
+                case 'annually':
+                    extraAmount = extraRepayment / 12;
+                    break;
+            }
+            
+            const newMonthlyRepayment = currentRepayment + extraAmount;
+
+            // Calculate new loan term
+            let newLoanTerm = 0;
+            let remainingBalance = loanBalance;
+            let totalExtraPaid = 0;
+            
+            while (remainingBalance > 0 && newLoanTerm < 50) { // Max 50 years
+                const interestPayment = remainingBalance * monthlyRate;
+                const principalPayment = newMonthlyRepayment - interestPayment;
+                
+                if (principalPayment <= 0) break;
+                
+                remainingBalance -= principalPayment;
+                totalExtraPaid += extraAmount;
+                newLoanTerm++;
+            }
+
+            // Calculate new total interest
+            const newTotalRepayments = newMonthlyRepayment * newLoanTerm;
+            const newTotalInterest = newTotalRepayments - loanBalance;
+            const interestSaved = originalTotalInterest - newTotalInterest;
+            const timeSaved = loanTerm - newLoanTerm;
+
+            // Store calculation data
+            repaymentData = {
+                loanBalance: loanBalance,
+                interestRate: interestRate,
+                originalTerm: loanTerm,
+                newTerm: newLoanTerm,
+                timeSaved: timeSaved,
+                originalInterest: originalTotalInterest,
+                newInterest: newTotalInterest,
+                interestSaved: interestSaved,
+                totalExtraPaid: totalExtraPaid,
+                extraRepayment: extraRepayment,
+                frequency: frequency
+            };
+
+            // Simulate API call delay
+            setTimeout(() => {
+                $('#step1 button').prop('disabled', false).text('Calculate Savings');
+                nextStep(2);
+            }, 1000);
+        }
+
+        function submitContact() {
+            var contactData = $('#contactForm').serialize();
+            
+            $('#step2 button').prop('disabled', true).text('Submitting...');
+            
+            // Send contact details to webhook
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: contactData,
+                success: function(response) {
+                    console.log('Contact details submitted successfully');
+                    nextStep(3);
+                },
+                error: function() {
+                    console.error('Error submitting contact details');
+                    nextStep(3);
+                }
+            });
+        }
+
+        function showResults() {
+            if (repaymentData) {
+                // Update result values
+                document.getElementById('interestSaved').textContent = formatCurrency(repaymentData.interestSaved);
+                document.getElementById('timeSaved').textContent = repaymentData.timeSaved + ' years';
+                document.getElementById('newLoanTerm').textContent = repaymentData.newTerm + ' years';
+                document.getElementById('totalExtraPaid').textContent = formatCurrency(repaymentData.totalExtraPaid);
+
+                // Update comparison table
+                generateComparisonTable();
+
+                // Update breakdown
+                document.getElementById('originalTerm').textContent = repaymentData.originalTerm + ' years';
+                document.getElementById('newTerm').textContent = repaymentData.newTerm + ' years';
+                document.getElementById('yearsSaved').textContent = repaymentData.timeSaved + ' years';
+                document.getElementById('originalInterest').textContent = formatCurrency(repaymentData.originalInterest);
+                document.getElementById('newInterest').textContent = formatCurrency(repaymentData.newInterest);
+                document.getElementById('interestSavings').textContent = formatCurrency(repaymentData.interestSaved);
+            }
+        }
+
+        function generateComparisonTable() {
+            const table = document.getElementById('comparisonTable');
+            table.innerHTML = '';
+
+            const rows = [
+                ['Loan Term', repaymentData.originalTerm + ' years', repaymentData.newTerm + ' years', repaymentData.timeSaved + ' years saved'],
+                ['Total Interest', formatCurrency(repaymentData.originalInterest), formatCurrency(repaymentData.newInterest), formatCurrency(repaymentData.interestSaved) + ' saved'],
+                ['Monthly Repayment', formatCurrency(repaymentData.loanBalance * (repaymentData.interestRate/100/12) / (1 - Math.pow(1 + repaymentData.interestRate/100/12, -repaymentData.originalTerm * 12))), formatCurrency(repaymentData.loanBalance * (repaymentData.interestRate/100/12) / (1 - Math.pow(1 + repaymentData.interestRate/100/12, -repaymentData.newTerm * 12)) + repaymentData.extraRepayment), formatCurrency(repaymentData.extraRepayment) + ' extra'],
+                ['Total Repayments', formatCurrency(repaymentData.originalInterest + repaymentData.loanBalance), formatCurrency(repaymentData.newInterest + repaymentData.loanBalance), formatCurrency(repaymentData.interestSaved) + ' saved']
+            ];
+
+            rows.forEach(row => {
+                const tr = table.insertRow();
+                row.forEach((cell, index) => {
+                    const td = tr.insertCell();
+                    td.textContent = cell;
+                    if (index === 3) {
+                        td.style.color = '#16a085';
+                        td.style.fontWeight = '600';
+                    }
+                });
+            });
+        }
+
+        function formatCurrency(amount) {
+            return '$' + amount.toLocaleString('en-AU', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        // Initialize form
+        $(document).ready(function () {
+            updateProgress(1);
+
+            // Add input formatting for currency fields
+            $('input[name="loanBalance"], input[name="currentRepayment"], input[name="extraRepayment"]').on('blur', function () {
+                this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

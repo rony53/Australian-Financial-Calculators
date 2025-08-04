@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Card Calculator - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #e74c3c 0%, #2c3e50 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 40px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 25%;
+            background: #e74c3c;
+            z-index: 2;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step.active {
+            border-color: #e74c3c;
+            color: #e74c3c;
+            background: #fdf2f2;
+        }
+
+        .step.completed {
+            background: #e74c3c;
+            color: white;
+            border-color: #e74c3c;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #e74c3c;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background: #f1f1f1;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next,
+        .btn-submit {
+            background: linear-gradient(90deg, #e74c3c 0%, #2c3e50 100%);
+            color: white;
+        }
+
+        .btn-next:hover,
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #e74c3c 0%, #2c3e50 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .section-title {
+            margin: 25px 0 15px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .credit-card-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .credit-card-section h4 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .payment-schedule {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .schedule-table th,
+        .schedule-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .schedule-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .schedule-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .warning-message {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #ffc107;
+        }
+
+        .info-message {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #17a2b8;
+        }
+
+        @media (max-width: 600px) {
+            .progress-bar {
+                padding: 25px 20px;
+            }
+
+            .progress-line {
+                left: 20px;
+                right: 20px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .schedule-table {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Credit Card Calculator - Australia</h1>
+            <p>Calculate your credit card payments and debt payoff timeline</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+        </div>
+
+        <!-- Step 1: Personal Information -->
+        <div class="form-container">
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Personal Information</h2>
+                <form id="personalForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Credit Card Details -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">Credit Card Information</h2>
+                <form id="creditCardForm">
+                    <div class="credit-card-section">
+                        <h4>Primary Credit Card</h4>
+                        <div class="card-grid">
+                            <div class="form-group">
+                                <label>Card Balance:</label>
+                                <input type="number" name="cardBalance1" value="5000" min="0" step="100">
+                            </div>
+                            <div class="form-group">
+                                <label>Interest Rate (%):</label>
+                                <input type="number" name="interestRate1" value="18.99" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Minimum Payment (%):</label>
+                                <input type="number" name="minPayment1" value="3" min="1" max="10" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="credit-card-section">
+                        <h4>Additional Credit Cards</h4>
+                        <div class="card-grid">
+                            <div class="form-group">
+                                <label>Card 2 Balance (Optional):</label>
+                                <input type="number" name="cardBalance2" value="0" min="0" step="100">
+                            </div>
+                            <div class="form-group">
+                                <label>Card 2 Interest Rate (%):</label>
+                                <input type="number" name="interestRate2" value="15.99" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Card 2 Minimum Payment (%):</label>
+                                <input type="number" name="minPayment2" value="3" min="1" max="10" step="0.1">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="credit-card-section">
+                        <h4>Payment Strategy</h4>
+                        <div class="card-grid">
+                            <div class="form-group">
+                                <label>Monthly Payment Amount:</label>
+                                <input type="number" name="monthlyPayment" value="300" min="0" step="50">
+                            </div>
+                            <div class="form-group">
+                                <label>Payment Strategy:</label>
+                                <select name="paymentStrategy">
+                                    <option value="avalanche" selected>Avalanche (Highest Interest First)</option>
+                                    <option value="snowball">Snowball (Lowest Balance First)</option>
+                                    <option value="proportional">Proportional (Split by Balance)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="info-message">
+                        <strong>💡 Tip:</strong> The avalanche method (paying highest interest first) typically saves more money in interest, while the snowball method (paying lowest balance first) provides faster psychological wins.
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Additional Information -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Additional Information</h2>
+                <form id="additionalForm">
+                    <div class="credit-card-section">
+                        <h4>Financial Goals</h4>
+                        <div class="card-grid">
+                            <div class="form-group">
+                                <label>Target Payoff Date (Months):</label>
+                                <input type="number" name="targetMonths" value="24" min="1" max="120">
+                            </div>
+                            <div class="form-group">
+                                <label>Additional Monthly Payment:</label>
+                                <input type="number" name="additionalPayment" value="0" min="0" step="50">
+                            </div>
+                            <div class="form-group">
+                                <label>Annual Fee:</label>
+                                <input type="number" name="annualFee" value="0" min="0" step="10">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="credit-card-section">
+                        <h4>Debt Management</h4>
+                        <div class="card-grid">
+                            <div class="form-group">
+                                <label>Balance Transfer Fee (%):</label>
+                                <input type="number" name="balanceTransferFee" value="3" min="0" step="0.1">
+                            </div>
+                            <div class="form-group">
+                                <label>New Card Interest Rate (%):</label>
+                                <input type="number" name="newCardRate" value="0" min="0" step="0.01">
+                            </div>
+                            <div class="form-group">
+                                <label>Introductory Period (Months):</label>
+                                <input type="number" name="introPeriod" value="0" min="0" max="24">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="warning-message">
+                        <strong>⚠️ Important:</strong> This calculator provides estimates only. Actual payments may vary based on your credit card terms and conditions. Always check with your credit card issuer for exact payment amounts.
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="calculateCreditCard()">Calculate Results</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 4: Results -->
+            <div class="form-step" id="step4">
+                <h2 class="step-title">Your Credit Card Analysis</h2>
+
+                <div class="success-message">
+                    ✅ Your credit card payment analysis is complete!
+                </div>
+
+                <div class="result-card">
+                    <h3>Payment Summary</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Total Debt</div>
+                            <div class="result-value" id="totalDebt">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Monthly Payment</div>
+                            <div class="result-value" id="monthlyPayment">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Payoff Time</div>
+                            <div class="result-value" id="payoffTime">0 months</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Interest</div>
+                            <div class="result-value" id="totalInterest">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="payment-schedule">
+                    <h3>Payment Schedule</h3>
+                    <table class="schedule-table" id="paymentSchedule">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Payment</th>
+                                <th>Principal</th>
+                                <th>Interest</th>
+                                <th>Remaining Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scheduleBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Debt Management Recommendations</h3>
+                    <div id="debtRecommendations">
+                        <p style="margin-bottom: 15px;">
+                            <strong>Great job on taking control of your credit card debt!</strong> Here are some strategies to help you pay off your debt faster:
+                        </p>
+                        <ul style="padding-left: 20px; margin-top: 10px;">
+                            <li>Consider a balance transfer to a 0% APR card</li>
+                            <li>Increase your monthly payment amount</li>
+                            <li>Use the avalanche method to minimize interest</li>
+                            <li>Set up automatic payments to avoid late fees</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
+                    <button type="button" class="btn" style="background: #e74c3c; color: white;" onclick="submitCreditCard()">
+                        Save My Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store credit card data
+        let creditCardData = null;
+
+        // Function to navigate between steps
+        function nextStep(step) {
+            // Hide current step
+            $('#step' + (step - 1)).removeClass('active');
+            // Show next step
+            $('#step' + step).addClass('active');
+            // Update progress bar
+            updateProgress(step);
+        }
+
+        function prevStep(step) {
+            // Hide current step
+            $('#step' + (step + 1)).removeClass('active');
+            // Show previous step
+            $('#step' + step).addClass('active');
+            // Update progress bar
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            
+            // Mark all steps up to current as completed
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            
+            // Mark current step as active
+            $('.step').eq(currentStep - 1).addClass('active');
+            
+            // Update progress line
+            const progressWidth = (currentStep - 1) * 25;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateCreditCard() {
+            // Get credit card values
+            const cardBalance1 = parseFloat($('input[name="cardBalance1"]').val()) || 0;
+            const interestRate1 = parseFloat($('input[name="interestRate1"]').val()) || 0;
+            const minPayment1 = parseFloat($('input[name="minPayment1"]').val()) || 0;
+            
+            const cardBalance2 = parseFloat($('input[name="cardBalance2"]').val()) || 0;
+            const interestRate2 = parseFloat($('input[name="interestRate2"]').val()) || 0;
+            const minPayment2 = parseFloat($('input[name="minPayment2"]').val()) || 0;
+            
+            const monthlyPayment = parseFloat($('input[name="monthlyPayment"]').val()) || 0;
+            const paymentStrategy = $('select[name="paymentStrategy"]').val();
+            
+            const targetMonths = parseFloat($('input[name="targetMonths"]').val()) || 24;
+            const additionalPayment = parseFloat($('input[name="additionalPayment"]').val()) || 0;
+            const annualFee = parseFloat($('input[name="annualFee"]').val()) || 0;
+
+            // Calculate totals
+            const totalDebt = cardBalance1 + cardBalance2;
+            const totalMonthlyPayment = monthlyPayment + additionalPayment;
+            
+            // Calculate payoff time and interest
+            const result = calculatePayoff(totalDebt, Math.max(interestRate1, interestRate2), totalMonthlyPayment);
+            
+            // Store credit card data
+            creditCardData = {
+                totalDebt,
+                monthlyPayment: totalMonthlyPayment,
+                payoffTime: result.months,
+                totalInterest: result.totalInterest,
+                paymentSchedule: result.schedule,
+                cards: [
+                    { balance: cardBalance1, rate: interestRate1, minPayment: minPayment1 },
+                    { balance: cardBalance2, rate: interestRate2, minPayment: minPayment2 }
+                ],
+                strategy: paymentStrategy,
+                targetMonths,
+                annualFee
+            };
+
+            // Show results
+            showCreditCardResults();
+            nextStep(4);
+        }
+
+        function calculatePayoff(balance, rate, payment) {
+            const monthlyRate = rate / 100 / 12;
+            let remainingBalance = balance;
+            let totalInterest = 0;
+            let months = 0;
+            const schedule = [];
+
+            while (remainingBalance > 0 && months < 360) { // Max 30 years
+                const interest = remainingBalance * monthlyRate;
+                const principal = Math.min(payment - interest, remainingBalance);
+                
+                totalInterest += interest;
+                remainingBalance -= principal;
+                months++;
+
+                if (months <= 12) { // Show first 12 months in schedule
+                    schedule.push({
+                        month: months,
+                        payment: payment,
+                        principal: principal,
+                        interest: interest,
+                        balance: Math.max(0, remainingBalance)
+                    });
+                }
+            }
+
+            return {
+                months: months,
+                totalInterest: totalInterest,
+                schedule: schedule
+            };
+        }
+
+        function showCreditCardResults() {
+            if (creditCardData) {
+                // Update summary values
+                document.getElementById('totalDebt').textContent = '$' + creditCardData.totalDebt.toLocaleString();
+                document.getElementById('monthlyPayment').textContent = '$' + creditCardData.monthlyPayment.toLocaleString();
+                document.getElementById('payoffTime').textContent = creditCardData.payoffTime + ' months';
+                document.getElementById('totalInterest').textContent = '$' + creditCardData.totalInterest.toLocaleString();
+
+                // Update payment schedule
+                const scheduleBody = document.getElementById('scheduleBody');
+                scheduleBody.innerHTML = '';
+                
+                creditCardData.paymentSchedule.forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${row.month}</td>
+                        <td>$${row.payment.toFixed(2)}</td>
+                        <td>$${row.principal.toFixed(2)}</td>
+                        <td>$${row.interest.toFixed(2)}</td>
+                        <td>$${row.balance.toFixed(2)}</td>
+                    `;
+                    scheduleBody.appendChild(tr);
+                });
+
+                // Update recommendations
+                updateDebtRecommendations();
+            }
+        }
+
+        function updateDebtRecommendations() {
+            const recommendations = document.getElementById('debtRecommendations');
+            const payoffTime = creditCardData.payoffTime;
+            const totalInterest = creditCardData.totalInterest;
+            const totalDebt = creditCardData.totalDebt;
+
+            let recommendationText = '';
+            if (payoffTime <= 12) {
+                recommendationText = '<p style="margin-bottom: 15px; color: #27ae60;"><strong>Excellent!</strong> You\'ll be debt-free in less than a year. Keep up the great work!</p>';
+            } else if (payoffTime <= 36) {
+                recommendationText = '<p style="margin-bottom: 15px; color: #f39c12;"><strong>Good progress!</strong> Consider increasing payments to pay off faster.</p>';
+            } else {
+                recommendationText = '<p style="margin-bottom: 15px; color: #e74c3c;"><strong>Action needed!</strong> Consider debt consolidation or balance transfer options.</p>';
+            }
+
+            recommendations.innerHTML = recommendationText + `
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    <li>Consider a balance transfer to a 0% APR card</li>
+                    <li>Increase your monthly payment amount</li>
+                    <li>Use the avalanche method to minimize interest</li>
+                    <li>Set up automatic payments to avoid late fees</li>
+                    <li>Cut unnecessary expenses to free up more money for debt payoff</li>
+                </ul>
+            `;
+        }
+
+        function submitCreditCard() {
+            // Get personal information
+            const personalData = $('#personalForm').serialize();
+            
+            // Combine personal data with credit card data
+            const submissionData = personalData + '&creditCardData=' + JSON.stringify(creditCardData);
+            
+            // Show loading state
+            $('#step4 button').prop('disabled', true).text('Saving...');
+            
+            // Send data to webhook
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: submissionData,
+                success: function(response) {
+                    console.log('Credit card analysis submitted successfully');
+                    alert('Your credit card analysis has been saved successfully!');
+                    $('#step4 button').prop('disabled', false).text('Save My Analysis');
+                },
+                error: function() {
+                    console.error('Error submitting credit card analysis');
+                    alert('There was an error saving your analysis. Please try again.');
+                    $('#step4 button').prop('disabled', false).text('Save My Analysis');
+                }
+            });
+        }
+
+        // Initialize form
+        $(document).ready(function () {
+            // Set initial progress
+            updateProgress(1);
+
+            // Add input formatting for currency fields
+            $('input[type="number"]').on('blur', function () {
+                if (this.value) {
+                    this.value = parseFloat(this.value).toFixed(2);
+                }
+            });
+        });
+    </script>
+</body>
+
+</html> 

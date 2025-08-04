@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Gross Up Calculator - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 40px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 25%;
+            background: #ff6b35;
+            z-index: 2;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step.active {
+            border-color: #ff6b35;
+            color: #ff6b35;
+            background: #fff3e0;
+        }
+
+        .step.completed {
+            background: #ff6b35;
+            color: white;
+            border-color: #ff6b35;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: #ff6b35;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background: #f1f1f1;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next,
+        .btn-submit {
+            background: linear-gradient(90deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+        }
+
+        .btn-next:hover,
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .section-title {
+            margin: 25px 0 15px;
+            color: #2c3e50;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .info-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff6b35;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .info-box h4 {
+            color: #ff6b35;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .progress-bar {
+                padding: 25px 20px;
+            }
+
+            .progress-line {
+                left: 20px;
+                right: 20px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Income Gross Up Calculator - Australia</h1>
+            <p>Calculate your gross income from net income and deductions</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+            <div class="step">4</div>
+        </div>
+
+        <!-- Step 1: Income Details -->
+        <div class="form-container">
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Income Details</h2>
+                <div class="info-box">
+                    <h4>What is Income Gross Up?</h4>
+                    <p>Income gross up is the process of calculating your gross (pre-tax) income from your net (after-tax) income. This is essential for loan applications, salary negotiations, and financial planning.</p>
+                </div>
+                <form id="incomeForm">
+                    <div class="form-group">
+                        <label>Net Income (After Tax):</label>
+                        <input type="number" name="netIncome" placeholder="Enter your net income" step="0.01" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Income Frequency:</label>
+                        <select name="incomeFrequency" required>
+                            <option value="">Select frequency</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="fortnightly">Fortnightly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="annually">Annually</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Deductions and Allowances -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">Deductions & Allowances</h2>
+                
+                <div class="info-box">
+                    <h4>Australian Tax Deductions</h4>
+                    <p>Include any work-related expenses, charitable donations, and other tax deductions that reduce your taxable income.</p>
+                </div>
+
+                <form id="deductionsForm">
+                    <div class="form-group">
+                        <label>Work-Related Expenses:</label>
+                        <input type="number" name="workExpenses" placeholder="0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Charitable Donations:</label>
+                        <input type="number" name="charitableDonations" placeholder="0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Investment Deductions:</label>
+                        <input type="number" name="investmentDeductions" placeholder="0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Other Deductions:</label>
+                        <input type="number" name="otherDeductions" placeholder="0" step="0.01">
+                    </div>
+
+                    <div class="form-group">
+                        <label>HELP/HECS Debt:</label>
+                        <select name="hecsDebt">
+                            <option value="0">No HELP/HECS debt</option>
+                            <option value="1">Has HELP/HECS debt</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Medicare Levy Surcharge:</label>
+                        <select name="medicareSurcharge">
+                            <option value="0">No surcharge</option>
+                            <option value="1">Tier 1 (1%)</option>
+                            <option value="2">Tier 2 (1.25%)</option>
+                            <option value="3">Tier 3 (1.5%)</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Personal Information -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Personal Information</h2>
+                <div class="info-box">
+                    <h4>Why We Need Your Details</h4>
+                    <p>Your contact information helps us provide personalized gross up calculations and follow up with detailed analysis of your income breakdown.</p>
+                </div>
+                <form id="personalForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
+                        <button type="button" class="btn btn-next" onclick="calculateGrossUp()">Calculate</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 4: Results -->
+            <div class="form-step" id="step4">
+                <h2 class="step-title">Your Gross Income Results</h2>
+
+                <div class="result-card">
+                    <h3>Income Gross Up Summary</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Gross Income</div>
+                            <div class="result-value" id="grossIncome">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Net Income</div>
+                            <div class="result-value" id="netIncomeResult">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Tax</div>
+                            <div class="result-value" id="totalTax">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Effective Tax Rate</div>
+                            <div class="result-value" id="effectiveTaxRate">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Breakdown</h3>
+                    <div id="taxBreakdown">
+                        <!-- Tax breakdown will be populated here -->
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #fff3e0; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #ff6b35;">Important Notes</h3>
+                    <ul style="padding-left: 20px;">
+                        <li>This calculation is based on current Australian tax rates</li>
+                        <li>Results are estimates and may vary based on individual circumstances</li>
+                        <li>Consult with a tax professional for accurate calculations</li>
+                        <li>Medicare levy and surcharge are included in calculations</li>
+                    </ul>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
+                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">
+                        Start Over
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store gross up data
+        let grossUpData = null;
+
+        // Function to navigate between steps
+        function nextStep(step) {
+            // Hide current step
+            $('#step' + (step - 1)).removeClass('active');
+            // Show next step
+            $('#step' + step).addClass('active');
+            // Update progress bar
+            updateProgress(step);
+        }
+
+        function prevStep(step) {
+            // Hide current step
+            $('#step' + (step + 1)).removeClass('active');
+            // Show previous step
+            $('#step' + step).addClass('active');
+            // Update progress bar
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            
+            // Mark all steps up to current as completed
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            
+            // Mark current step as active
+            $('.step').eq(currentStep - 1).addClass('active');
+            
+            // Update progress line
+            const progressWidth = (currentStep - 1) * 25;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateGrossUp() {
+            // Get form values
+            const netIncome = parseFloat($('input[name="netIncome"]').val()) || 0;
+            const incomeFrequency = $('select[name="incomeFrequency"]').val();
+            const taxYear = $('select[name="taxYear"]').val();
+            const workExpenses = parseFloat($('input[name="workExpenses"]').val()) || 0;
+            const charitableDonations = parseFloat($('input[name="charitableDonations"]').val()) || 0;
+            const investmentDeductions = parseFloat($('input[name="investmentDeductions"]').val()) || 0;
+            const otherDeductions = parseFloat($('input[name="otherDeductions"]').val()) || 0;
+            const hecsDebt = $('select[name="hecsDebt"]').val();
+            const medicareSurcharge = $('select[name="medicareSurcharge"]').val();
+
+            // Convert to annual amounts
+            const frequencyMultipliers = {
+                'weekly': 52,
+                'fortnightly': 26,
+                'monthly': 12,
+                'quarterly': 4,
+                'annually': 1
+            };
+
+            const multiplier = frequencyMultipliers[incomeFrequency];
+            const annualNetIncome = netIncome * multiplier;
+            const totalDeductions = workExpenses + charitableDonations + investmentDeductions + otherDeductions;
+
+            // Calculate gross income using reverse tax calculation
+            const grossIncome = calculateGrossFromNet(annualNetIncome, totalDeductions, hecsDebt, medicareSurcharge, taxYear);
+            
+            const totalTax = grossIncome - annualNetIncome;
+            const effectiveTaxRate = (totalTax / grossIncome) * 100;
+
+            grossUpData = {
+                netIncome: annualNetIncome,
+                grossIncome: grossIncome,
+                totalTax: totalTax,
+                effectiveTaxRate: effectiveTaxRate,
+                deductions: totalDeductions,
+                frequency: incomeFrequency,
+                multiplier: multiplier
+            };
+
+            showGrossUpResults();
+            nextStep(4);
+        }
+
+        function calculateGrossFromNet(netIncome, deductions, hecsDebt, medicareSurcharge, taxYear) {
+            // Simplified Australian tax calculation (2024-25 rates)
+            let grossIncome = netIncome;
+            let maxIterations = 10;
+            let iteration = 0;
+
+            while (iteration < maxIterations) {
+                const taxableIncome = grossIncome - deductions;
+                
+                // Calculate tax based on 2024-25 rates
+                let tax = 0;
+                if (taxableIncome <= 18200) {
+                    tax = 0;
+                } else if (taxableIncome <= 45000) {
+                    tax = (taxableIncome - 18200) * 0.19;
+                } else if (taxableIncome <= 135000) {
+                    tax = 5092 + (taxableIncome - 45000) * 0.325;
+                } else if (taxableIncome <= 190000) {
+                    tax = 29467 + (taxableIncome - 135000) * 0.37;
+                } else {
+                    tax = 49867 + (taxableIncome - 190000) * 0.45;
+                }
+
+                // Add Medicare Levy (2%)
+                const medicareLevy = taxableIncome * 0.02;
+                tax += medicareLevy;
+
+                // Add Medicare Levy Surcharge
+                if (medicareSurcharge > 0) {
+                    const surchargeRates = [0, 0.01, 0.0125, 0.015];
+                    const surcharge = taxableIncome * surchargeRates[medicareSurcharge];
+                    tax += surcharge;
+                }
+
+                // Add HELP/HECS repayment
+                if (hecsDebt == 1) {
+                    let hecsRate = 0;
+                    if (taxableIncome <= 51995) hecsRate = 0;
+                    else if (taxableIncome <= 57109) hecsRate = 0.01;
+                    else if (taxableIncome <= 60266) hecsRate = 0.02;
+                    else if (taxableIncome <= 63423) hecsRate = 0.025;
+                    else if (taxableIncome <= 66580) hecsRate = 0.03;
+                    else if (taxableIncome <= 69737) hecsRate = 0.035;
+                    else if (taxableIncome <= 72894) hecsRate = 0.04;
+                    else if (taxableIncome <= 76051) hecsRate = 0.045;
+                    else if (taxableIncome <= 79208) hecsRate = 0.05;
+                    else if (taxableIncome <= 82365) hecsRate = 0.055;
+                    else if (taxableIncome <= 85522) hecsRate = 0.06;
+                    else if (taxableIncome <= 88679) hecsRate = 0.065;
+                    else if (taxableIncome <= 91836) hecsRate = 0.07;
+                    else if (taxableIncome <= 94993) hecsRate = 0.075;
+                    else if (taxableIncome <= 98150) hecsRate = 0.08;
+                    else if (taxableIncome <= 101307) hecsRate = 0.085;
+                    else if (taxableIncome <= 104464) hecsRate = 0.09;
+                    else if (taxableIncome <= 107621) hecsRate = 0.095;
+                    else hecsRate = 0.10;
+                    
+                    const hecsRepayment = taxableIncome * hecsRate;
+                    tax += hecsRepayment;
+                }
+
+                const calculatedNet = grossIncome - tax;
+                
+                if (Math.abs(calculatedNet - netIncome) < 1) {
+                    break;
+                }
+                
+                grossIncome += (netIncome - calculatedNet);
+                iteration++;
+            }
+
+            return Math.round(grossIncome);
+        }
+
+        function showGrossUpResults() {
+            if (grossUpData) {
+                // Update result values
+                document.getElementById('grossIncome').textContent = '$' + grossUpData.grossIncome.toLocaleString('en-AU');
+                document.getElementById('netIncomeResult').textContent = '$' + grossUpData.netIncome.toLocaleString('en-AU');
+                document.getElementById('totalTax').textContent = '$' + grossUpData.totalTax.toLocaleString('en-AU');
+                document.getElementById('effectiveTaxRate').textContent = grossUpData.effectiveTaxRate.toFixed(1) + '%';
+
+                // Show breakdown
+                const breakdown = `
+                    <p><strong>Annual Breakdown:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Gross Income: $${grossUpData.grossIncome.toLocaleString('en-AU')}</li>
+                        <li>Total Deductions: $${grossUpData.deductions.toLocaleString('en-AU')}</li>
+                        <li>Taxable Income: $${(grossUpData.grossIncome - grossUpData.deductions).toLocaleString('en-AU')}</li>
+                        <li>Total Tax: $${grossUpData.totalTax.toLocaleString('en-AU')}</li>
+                        <li>Net Income: $${grossUpData.netIncome.toLocaleString('en-AU')}</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>${grossUpData.frequency.charAt(0).toUpperCase() + grossUpData.frequency.slice(1)} Breakdown:</strong></p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Gross Income: $${(grossUpData.grossIncome / grossUpData.multiplier).toLocaleString('en-AU', {minimumFractionDigits: 2})}</li>
+                        <li>Net Income: $${(grossUpData.netIncome / grossUpData.multiplier).toLocaleString('en-AU', {minimumFractionDigits: 2})}</li>
+                    </ul>
+                `;
+                document.getElementById('taxBreakdown').innerHTML = breakdown;
+            }
+        }
+
+        // Submit personal details to webhook
+        function submitPersonalDetails() {
+            const personalData = $('#personalForm').serialize();
+            
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: personalData,
+                success: function(response) {
+                    console.log('Personal details submitted successfully');
+                },
+                error: function() {
+                    console.error('Error submitting personal details');
+                }
+            });
+        }
+
+        // Initialize form
+        $(document).ready(function () {
+            // Set initial progress
+            updateProgress(1);
+
+            // Submit personal details when moving to results
+            $('.btn-next').click(function() {
+                if ($('#step3').hasClass('active')) {
+                    submitPersonalDetails();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html> 

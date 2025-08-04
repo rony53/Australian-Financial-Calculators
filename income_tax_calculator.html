@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Income Tax Calculator - Australia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            text-align: center;
+            padding: 25px 20px;
+        }
+
+        header h1 {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+
+        header p {
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 25px 40px;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 40px;
+            right: 40px;
+            height: 4px;
+            background: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 33%;
+            background: #9b59b6;
+            z-index: 2;
+        }
+
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+        }
+
+        .step.active {
+            border-color: #9b59b6;
+            color: #9b59b6;
+            background: #f8f4fc;
+        }
+
+        .step.completed {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.4rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #9b59b6;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-prev {
+            background: #f1f1f1;
+            color: #333;
+        }
+
+        .btn-prev:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-next, .btn-submit {
+            background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+        }
+
+        .result-card h3 {
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 10px 0;
+            color: #fff;
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .tax-breakdown {
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            color: #9b59b6;
+            font-size: 1.1rem;
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .info-box h5 {
+            color: #1976d2;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            color: #424242;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 600px) {
+            .progress-bar { padding: 25px 20px; }
+            .progress-line { left: 20px; right: 20px; }
+            .form-container { padding: 20px; }
+            .btn-group { flex-direction: column; gap: 10px; }
+            .btn { width: 100%; }
+            .result-grid { grid-template-columns: 1fr; }
+            .breakdown-item { flex-direction: column; gap: 5px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Income Tax Calculator</h1>
+            <p>Calculate your Australian income tax for 2024-25 financial year</p>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-line"></div>
+            <div class="step active">1</div>
+            <div class="step">2</div>
+            <div class="step">3</div>
+        </div>
+
+        <div class="form-container">
+            <!-- Step 1: Income Details Form -->
+            <div class="form-step active" id="step1">
+                <h2 class="step-title">Your Income Details</h2>
+                <form id="taxForm">
+                    <div class="form-group">
+                        <label>Tax Year:</label>
+                        <select name="taxYear" required>
+                            <option value="2024-25" selected>2024-25</option>
+                            <option value="2023-24">2023-24</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Residency Status:</label>
+                        <select name="residencyStatus" required>
+                            <option value="resident" selected>Australian Resident</option>
+                            <option value="non-resident">Non-Resident</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Total Taxable Income (AUD):</label>
+                        <input type="text" name="taxableIncome" value="$80,000" required>
+                        <small style="color: #666;">Include salary, wages, business income, investment income, etc.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>HELP/HECS Debt:</label>
+                        <select name="hecsDebt" required>
+                            <option value="no">No HELP/HECS Debt</option>
+                            <option value="yes">I have a HELP/HECS Debt</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>HELP/HECS Debt Amount (AUD):</label>
+                        <input type="text" name="hecsAmount" value="$0" disabled>
+                        <small style="color: #666;">Only applicable if you have a HELP/HECS debt</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Private Health Insurance:</label>
+                        <select name="privateHealth" required>
+                            <option value="yes" selected>Yes, I have private health insurance</option>
+                            <option value="no">No, I don't have private health insurance</option>
+                        </select>
+                    </div>
+
+                    <div class="info-box">
+                        <h5>💡 Tax Tips</h5>
+                        <p>• The tax-free threshold is $18,200 for Australian residents<br>
+                        • Medicare Levy is 2% of your taxable income<br>
+                        • HELP/HECS repayment rates range from 1% to 10% of income</p>
+                    </div>
+
+                    <div class="btn-group">
+                        <div></div>
+                        <button type="button" class="btn btn-next" onclick="calculateTax()">Calculate Tax</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 2: Contact Details -->
+            <div class="form-step" id="step2">
+                <h2 class="step-title">Get Your Tax Report</h2>
+                <div class="success-message">
+                    ✅ Your tax calculation is complete!
+                </div>
+                <p style="text-align: center; margin-bottom: 30px;">
+                    Enter your details below to receive a detailed tax report and optimization tips
+                </p>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="firstName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="lastName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Phone Number:</label>
+                        <input type="tel" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email Address:</label>
+                        <input type="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Occupation:</label>
+                        <select name="occupation">
+                            <option value="">Select your occupation</option>
+                            <option value="employee">Employee</option>
+                            <option value="self-employed">Self-Employed</option>
+                            <option value="business-owner">Business Owner</option>
+                            <option value="investor">Investor</option>
+                            <option value="student">Student</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Tax Report</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Step 3: Results -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Your Tax Calculation Summary</h2>
+
+                <div class="result-card">
+                    <h3>Tax Breakdown</h3>
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-label">Income Tax</div>
+                            <div class="result-value" id="incomeTax">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Medicare Levy</div>
+                            <div class="result-value" id="medicareLevy">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">HELP/HECS Repayment</div>
+                            <div class="result-value" id="hecsRepayment">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Total Tax Payable</div>
+                            <div class="result-value" id="totalTax">$0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tax-breakdown">
+                    <h4 style="margin-bottom: 15px; color: #2c3e50;">Detailed Breakdown</h4>
+                    <div class="breakdown-item">
+                        <span>Taxable Income:</span>
+                        <span id="summaryIncome">$0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Effective Tax Rate:</span>
+                        <span id="effectiveRate">0%</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Take Home Pay:</span>
+                        <span id="takeHomePay">$0</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Tax Optimization Tips</h3>
+                    <p style="margin-bottom: 15px;">
+                        <strong>Based on your income level, consider these tax-saving strategies:</strong>
+                    </p>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Salary sacrifice into superannuation</li>
+                        <li>Claim work-related expenses</li>
+                        <li>Consider negative gearing for investments</li>
+                        <li>Maximize tax-deductible donations</li>
+                        <li>Review your private health insurance</li>
+                    </ul>
+                </div>
+
+                <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Next Steps</h3>
+                    <p style="margin-bottom: 15px;">
+                        <strong>Thank you for using our calculator!</strong> One of our tax specialists will contact you within
+                        24 hours to discuss your tax situation and optimization opportunities.
+                    </p>
+                    <p>
+                        <strong>What we can help you with:</strong>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Tax planning and optimization</li>
+                        <li>Deduction maximization</li>
+                        <li>Investment tax strategies</li>
+                        <li>Business tax advice</li>
+                    </ul>
+                    </p>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">Go Back</button>
+                    <button type="button" class="btn" style="background: #27ae60; color: white;"
+                        onclick="location.reload()">
+                        Calculate Another Tax Return
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variable to store tax calculation data
+        let taxData = null;
+
+        // 2024-25 Australian Tax Brackets (Resident)
+        const taxBrackets2024 = [
+            { min: 0, max: 18200, rate: 0, base: 0 },
+            { min: 18201, max: 45000, rate: 0.19, base: 0 },
+            { min: 45001, max: 135000, rate: 0.325, base: 5092 },
+            { min: 135001, max: 190000, rate: 0.37, base: 29467 },
+            { min: 190001, max: Infinity, rate: 0.45, base: 51667 }
+        ];
+
+        // Function to navigate between steps
+        function nextStep(step) {
+            $('#step' + (step - 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+
+            if (step === 3) {
+                showResults();
+            }
+        }
+
+        function prevStep(step) {
+            $('#step' + (step + 1)).removeClass('active');
+            $('#step' + step).addClass('active');
+            updateProgress(step);
+        }
+
+        function updateProgress(currentStep) {
+            $('.step').removeClass('active completed');
+            
+            for (let i = 1; i < currentStep; i++) {
+                $('.step').eq(i - 1).addClass('completed');
+            }
+            
+            $('.step').eq(currentStep - 1).addClass('active');
+            
+            const progressWidth = (currentStep - 1) * 33.33;
+            $('.progress-line::before').css('width', progressWidth + '%');
+        }
+
+        function calculateTax() {
+            // Get form values
+            const taxableIncome = parseFloat($('input[name="taxableIncome"]').val().replace(/[^0-9.-]+/g, ''));
+            const taxYear = $('select[name="taxYear"]').val();
+            const residencyStatus = $('select[name="residencyStatus"]').val();
+            const hecsDebt = $('select[name="hecsDebt"]').val();
+            const hecsAmount = parseFloat($('input[name="hecsAmount"]').val().replace(/[^0-9.-]+/g, ''));
+            const privateHealth = $('select[name="privateHealth"]').val();
+
+            // Validate inputs
+            if (!taxableIncome || taxableIncome < 0) {
+                alert('Please enter a valid taxable income.');
+                return;
+            }
+
+            // Show loading state
+            $('#step1 button').prop('disabled', true).text('Calculating...');
+
+            // Calculate income tax
+            const brackets = taxBrackets2024;
+            let incomeTax = 0;
+
+            for (let bracket of brackets) {
+                if (taxableIncome > bracket.min) {
+                    const taxableInBracket = Math.min(taxableIncome - bracket.min, bracket.max - bracket.min);
+                    incomeTax = bracket.base + (taxableInBracket * bracket.rate);
+                }
+            }
+
+            // Calculate Medicare Levy (2% for residents)
+            let medicareLevy = 0;
+            if (residencyStatus === 'resident') {
+                medicareLevy = taxableIncome * 0.02;
+            }
+
+            // Calculate HELP/HECS Repayment
+            let hecsRepayment = 0;
+            if (hecsDebt === 'yes' && hecsAmount > 0) {
+                // Simplified HELP repayment calculation
+                if (taxableIncome > 51550) {
+                    hecsRepayment = taxableIncome * 0.01; // Basic rate
+                }
+            }
+
+            // Calculate total tax
+            const totalTax = incomeTax + medicareLevy + hecsRepayment;
+            const takeHomePay = taxableIncome - totalTax;
+            const effectiveRate = (totalTax / taxableIncome) * 100;
+
+            // Store tax data
+            taxData = {
+                taxableIncome: taxableIncome,
+                incomeTax: incomeTax,
+                medicareLevy: medicareLevy,
+                hecsRepayment: hecsRepayment,
+                totalTax: totalTax,
+                takeHomePay: takeHomePay,
+                effectiveRate: effectiveRate,
+                taxYear: taxYear,
+                residencyStatus: residencyStatus
+            };
+
+            // Simulate API call delay
+            setTimeout(() => {
+                $('#step1 button').prop('disabled', false).text('Calculate Tax');
+                nextStep(2);
+            }, 1000);
+        }
+
+        function submitContact() {
+            var contactData = $('#contactForm').serialize();
+            
+            $('#step2 button').prop('disabled', true).text('Submitting...');
+            
+            // Send contact details to webhook
+            $.ajax({
+                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                type: 'POST',
+                data: contactData,
+                success: function(response) {
+                    console.log('Contact details submitted successfully');
+                    nextStep(3);
+                },
+                error: function() {
+                    console.error('Error submitting contact details');
+                    nextStep(3);
+                }
+            });
+        }
+
+        function showResults() {
+            if (taxData) {
+                // Update result values
+                document.getElementById('incomeTax').textContent = formatCurrency(taxData.incomeTax);
+                document.getElementById('medicareLevy').textContent = formatCurrency(taxData.medicareLevy);
+                document.getElementById('hecsRepayment').textContent = formatCurrency(taxData.hecsRepayment);
+                document.getElementById('totalTax').textContent = formatCurrency(taxData.totalTax);
+
+                // Update summary
+                document.getElementById('summaryIncome').textContent = formatCurrency(taxData.taxableIncome);
+                document.getElementById('effectiveRate').textContent = taxData.effectiveRate.toFixed(1) + '%';
+                document.getElementById('takeHomePay').textContent = formatCurrency(taxData.takeHomePay);
+            }
+        }
+
+        function formatCurrency(amount) {
+            return '$' + amount.toLocaleString('en-AU', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+        }
+
+        // Initialize form
+        $(document).ready(function () {
+            updateProgress(1);
+
+            // Handle HELP/HECS debt change
+            $('select[name="hecsDebt"]').change(function() {
+                const hasHecs = $(this).val() === 'yes';
+                $('input[name="hecsAmount"]').prop('disabled', !hasHecs);
+            });
+
+            // Add input formatting for currency fields
+            $('input[name="taxableIncome"], input[name="hecsAmount"]').on('blur', function () {
+                this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 0
+                });
+            });
+        });
+    </script>
+</body>
+</html> 
