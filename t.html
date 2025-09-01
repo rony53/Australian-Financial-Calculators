@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Australian Financial Calculators - Home</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif !important;
+        }
+
+        
+
+        .container {
+          
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 4.5rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.8rem;
+            font-weight: 300;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .calculators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .calculator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(var(--card-top-color));
+        }
+
+        .calculator-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+        }
+
+        .calculator-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            color: white;
+            background: linear-gradient(135deg, var(--card-color), var(--card-color-light));
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-icon i {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", "FontAwesome" !important;
+        }
+
+        .calculator-title {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #091427;
+        }
+
+        .calculator-description {
+            color: #4a5568;
+            margin-bottom: 25px;
+            line-height: 1.6;
+            font-size: 1.3rem;
+        }
+
+        .calculator-features {
+            margin-bottom: 25px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            color: #555;
+            font-size: 1.4rem;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--card-top-color);
+            font-weight: bold;
+            background: #E0E6ED;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .calculator-link {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--card-color), var(--card-color-light));
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .calculator-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            color: white;
+        }
+
+        .calculator-link i {
+            margin-left: 8px;
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Pro", "FontAwesome" !important;
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding: 30px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .footer p {
+            opacity: 0.8;
+            font-size: 1.4rem;
+        }
+
+        /* Calculator-specific colors */
+        .loan-repayment {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .income-tax {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .savings {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .extra-repayment {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .lump-sum {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .how-long-repay {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .split-loan {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .leasing {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .property-buying {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .property-selling {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .compound-interest {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .budget-planner {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .credit-card {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .reverse-mortgage {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .income-annualisation {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .income-gross-up {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .savings-goal {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .savings-goal-deposit {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        .fortnightly-repayment {
+            --card-color: #091427;
+            --card-color-light: #0f1e3a;
+            --card-top-color: #D69B43;
+        }
+
+        .mortgage-switching {
+            --card-color: #D69B43;
+            --card-color-light: #c48a3a;
+            --card-top-color: #091427;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 3rem;
+            }
+
+            .header p {
+                font-size: 1.4rem;
+            }
+
+            .calculators-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .calculator-card {
+                padding: 20px;
+            }
+
+            .calculator-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+
+            .calculator-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        .stats-section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            text-align: center;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            padding: 20px;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+       
+
+        <div class="calculators-grid">
+            <!-- Budget Planner -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="budget-planner-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <h3 class="calculator-title">Budget Planner - Australia</h3>
+                <p class="calculator-description">Create a comprehensive budget plan tailored for Australian financial conditions. Track income, expenses, and savings goals.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Income and expense tracking</li>
+                        <li>Category-based budgeting</li>
+                        <li>Savings goal planning</li>
+                        <li>Australian cost considerations</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/budget-planner-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Compound Interest Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="compound-interest-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="calculator-title">Compound Interest Calculator</h3>
+                <p class="calculator-description">Calculate how your investments grow over time with compound interest. See the power of regular contributions and different interest rates.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Regular contributions</li>
+                        <li>Multiple interest rates</li>
+                        <li>Growth projections</li>
+                        <li>Investment timelines</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/compound-interest-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Credit Card Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="credit-card-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h3 class="calculator-title">Credit Card Calculator - Australia</h3>
+                <p class="calculator-description">Calculate credit card payments, interest costs, and debt payoff strategies. Manage your credit card debt effectively.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Payment strategy analysis</li>
+                        <li>Interest cost calculations</li>
+                        <li>Debt payoff timelines</li>
+                        <li>Australian credit card rates</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/credit-card-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Extra Repayment Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="extra-repayment-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="calculator-title">Extra Repayment Calculator</h3>
+                <p class="calculator-description">See how making extra repayments can reduce your loan term and save thousands in interest. Compare different repayment strategies.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Interest savings calculation</li>
+                        <li>Loan term reduction</li>
+                        <li>Multiple repayment frequencies</li>
+                        <li>Before/after comparisons</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/extra-repayment-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Fortnightly Repayment Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="fortnightly-repayment-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                </div>
+                <h3 class="calculator-title">Fortnightly Repayment Calculator - Australia</h3>
+                <p class="calculator-description">Calculate fortnightly loan repayments and compare with other payment frequencies. Save interest and pay off your loan faster with fortnightly payments.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Fortnightly repayment calculations</li>
+                        <li>Payment frequency comparisons</li>
+                        <li>Interest savings analysis</li>
+                        <li>Offset account integration</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/fortnightly-repayment-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- How Long to Repay Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="how-long-to-repay-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3 class="calculator-title">How Long to Repay Calculator</h3>
+                <p class="calculator-description">Calculate how long it will take to pay off your home loan with different repayment strategies and extra payment options.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Repayment timeline analysis</li>
+                        <li>Strategy comparisons</li>
+                        <li>Extra payment impact</li>
+                        <li>Lump sum planning</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/how-long-to-repay-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Income Annualisation Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="income-annualisation-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3 class="calculator-title">Income Annualisation Calculator - Australia</h3>
+                <p class="calculator-description">Convert income from various frequencies to annual figures. Essential for loan applications and financial planning.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Multiple income frequency conversion</li>
+                        <li>Additional income sources</li>
+                        <li>Overtime and bonus calculations</li>
+                        <li>Australian tax considerations</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/income-annualisation-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Income Gross Up Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="income-gross-up-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="calculator-title">Income Gross Up Calculator - Australia</h3>
+                <p class="calculator-description">Calculate your gross income from net income and deductions. Essential for loan applications, salary negotiations, and financial planning.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Net to gross income conversion</li>
+                        <li>Australian tax rate integration</li>
+                        <li>Deduction and allowance calculations</li>
+                        <li>HELP/HECS and Medicare levy inclusion</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/income-gross-up-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Income Tax Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="income-tax-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3 class="calculator-title">Income Tax Calculator</h3>
+                <p class="calculator-description">Calculate your Australian income tax, Medicare Levy, and HECS/HELP repayments. Based on current Australian tax brackets and rates.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>2024-25 tax brackets</li>
+                        <li>Medicare Levy calculations</li>
+                        <li>HECS/HELP repayment estimates</li>
+                        <li>Residency status options</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/income-tax-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Leasing Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="leasing-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-file-contract"></i>
+                </div>
+                <h3 class="calculator-title">Leasing Calculator</h3>
+                <p class="calculator-description">Calculate lease payments and compare leasing vs buying options. Perfect for business equipment, vehicles, and asset financing decisions.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Lease payment calculations</li>
+                        <li>Lease vs buy comparisons</li>
+                        <li>Residual value analysis</li>
+                        <li>Multiple lease types</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/leasing-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Loan Repayment Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="loan-repayment-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 class="calculator-title">Loan Repayment Calculator</h3>
+                <p class="calculator-description">Calculate your home loan repayments with different loan types, interest rates, and repayment frequencies. Includes amortization schedules and detailed breakdowns.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Principal & Interest calculations</li>
+                        <li>Interest-only loan options</li>
+                        <li>Amortization schedules</li>
+                        <li>Multiple repayment frequencies</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/loan-repayment-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Lump Sum Repayment Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="lump-sum-repayment-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <h3 class="calculator-title">Lump Sum Repayment Calculator</h3>
+                <p class="calculator-description">Calculate the impact of one-time payments on your home loan. Perfect for tax refunds, bonuses, or inheritance planning.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>One-time payment impact</li>
+                        <li>Interest savings analysis</li>
+                        <li>Loan term reduction</li>
+                        <li>Multiple lump sum sources</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/lump-sum-repayment-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Mortgage Switching Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="mortgage-switching-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <h3 class="calculator-title">Mortgage Switching Calculator - Australia</h3>
+                <p class="calculator-description">Calculate the costs and benefits of switching your mortgage to a new lender. Compare rates, features, and determine if refinancing is worthwhile.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Current vs new mortgage comparison</li>
+                        <li>Switching cost analysis</li>
+                        <li>Break-even calculations</li>
+                        <li>Cashback offer integration</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/mortgage-switching-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Property Buying Cost Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="property-buying-cost-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <h3 class="calculator-title">Property Buying Cost Calculator</h3>
+                <p class="calculator-description">Calculate all costs involved in buying a property including stamp duty, legal fees, and other expenses. Essential for property buyers.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Stamp duty calculations</li>
+                        <li>Legal and conveyancing costs</li>
+                        <li>First home buyer benefits</li>
+                        <li>State-specific costs</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/property-buying-cost-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Property Selling Cost Calculator -->
+            <div class="calculator-card loan-repayment" data-url="https://liviti.com.au/" data-slug="property-selling-cost-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3 class="calculator-title">Property Selling Cost Calculator</h3>
+                <p class="calculator-description">Calculate all costs involved in selling a property including agent commissions, marketing, and legal fees. Maximize your net proceeds.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Agent commission calculations</li>
+                        <li>Marketing cost analysis</li>
+                        <li>Net proceeds estimation</li>
+                        <li>Tax implications</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/property-selling-cost-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Savings Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="savings-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-piggy-bank"></i>
+                </div>
+                <h3 class="calculator-title">Savings Calculator</h3>
+                <p class="calculator-description">Plan your savings goals with compound interest calculations. Set targets and see how long it will take to reach your financial goals.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Compound interest calculations</li>
+                        <li>Goal timeline planning</li>
+                        <li>Additional contributions</li>
+                        <li>Interest rate variations</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/savings-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Split Loan Calculator -->
+            <div class="calculator-card income-tax" data-url="https://liviti.com.au/" data-slug="split-loan-calculator">
+                <div class="calculator-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h3 class="calculator-title">Split Loan Calculator</h3>
+                <p class="calculator-description">Compare the benefits of splitting your loan between fixed and variable rates. Find the optimal balance of security and flexibility.</p>
+                <div class="calculator-features">
+                    <ul class="feature-list">
+                        <li>Fixed vs variable comparisons</li>
+                        <li>Risk management analysis</li>
+                        <li>Cost savings calculations</li>
+                        <li>Flexible split percentages</li>
+                    </ul>
+                </div>
+                <a href="https://liviti.com.au/split-loan-calculator" class="calculator-link">
+                    Calculate Now <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+       
+    </div>
+</body>
+</html> 

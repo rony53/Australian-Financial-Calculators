@@ -1,70 +1,94 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Compound Interest Calculator - Australia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: #333;
+        .compound-interest-body {
+            background: white;
+            color: #1a202c;
             line-height: 1.6;
             padding: 20px;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 900px;
+        .compound-interest-container {
+            max-width: 1000px;
             margin: 0 auto;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .compound-interest-header {
+            background: #091427;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
             overflow: hidden;
         }
 
-        header {
-            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
-            color: white;
-            text-align: center;
-            padding: 25px 20px;
+        .compound-interest-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
         }
 
-        header h1 {
-            font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 1.8rem;
+        .compound-interest-header h1 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
         }
 
-        header p {
-            opacity: 0.9;
-            font-weight: 300;
+        .compound-interest-header p {
+            opacity: 0.95;
+            font-weight: 400;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
         }
 
         .progress-bar {
             display: flex;
             justify-content: space-between;
-            padding: 25px 40px;
+            padding: 30px 50px;
             position: relative;
+            background: #f8fafc;
         }
 
         .progress-line {
             position: absolute;
             top: 50%;
-            left: 40px;
-            right: 40px;
-            height: 4px;
-            background: #e0e0e0;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e2e8f0;
             transform: translateY(-50%);
             z-index: 1;
+            border-radius: 2px;
+            --progress-width: 0%;
+            overflow: hidden;
         }
 
         .progress-line::before {
@@ -73,57 +97,88 @@
             left: 0;
             top: 0;
             height: 100%;
-            width: 33%;
-            background: #3498db;
+            width: var(--progress-width);
+            background: #091427;
+            border-radius: 2px;
             z-index: 2;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(9, 20, 39, 0.3);
+        }
+
+        /* Add a subtle glow effect to the progress line */
+        .progress-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: rgba(9, 20, 39, 0.3);
+            border-radius: 2px;
+            z-index: 1;
+            filter: blur(2px);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .step {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             background: white;
-            border: 3px solid #e0e0e0;
+            border: 3px solid #091427;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #777;
+            color: #64748b;
             font-weight: 600;
             position: relative;
             z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
 
         .step.active {
-            border-color: #3498db;
-            color: #3498db;
-            background: #ebf3fd;
+            border-color: #091427;
+            color: #091427;
+            background: #f0f4ff;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
         }
 
         .step.completed {
-            background: #3498db;
+            background: #091427;
             color: white;
-            border-color: #3498db;
+            border-color: #091427;
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+            transform: scale(1.05);
         }
 
+        .step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+
+
         .form-container {
-            padding: 30px;
+            padding: 40px;
         }
 
         .form-step {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeInUp 0.6s ease;
         }
 
         .form-step.active {
             display: block;
         }
 
-        @keyframes fadeIn {
+        @keyframes fadeInUp {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(30px);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -132,77 +187,169 @@
 
         .step-title {
             text-align: center;
-            margin-bottom: 30px;
-            color: #2c3e50;
-            font-weight: 600;
-            font-size: 1.4rem;
+            margin-bottom: 40px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .step-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #091427;
+            border-radius: 2px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 18px;
         }
 
-        input,
-        select,
-        textarea {
+        .compound-interest-input,
+        .compound-interest-select,
+        .compound-interest-textarea {
             width: 100%;
-            padding: 14px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-size: 16px;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            background: #f8fafc;
         }
 
-        input:focus,
-        select:focus,
-        textarea:focus {
-            border-color: #3498db;
+        .compound-interest-input:focus,
+        .compound-interest-select:focus,
+        .compound-interest-textarea:focus {
+            border-color: #091427;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
+        }
+
+        .compound-interest-phone-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .compound-interest-country-select {
+            width: 140px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+
+        .compound-interest-country-select:focus {
+            border-color: #091427;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
+        }
+
+        .compound-interest-phone-input {
+            flex: 1;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            background: #f8fafc;
+            transition: all 0.3s ease;
+        }
+
+        .compound-interest-phone-input:focus {
+            border-color: #091427;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
+        }
+
+        .compound-interest-phone-input.error {
+            border-color: #e53e3e;
+            box-shadow: 0 0 0 4px rgba(229, 62, 62, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .compound-interest-phone-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .compound-interest-country-select {
+                width: 100%;
+            }
         }
 
         .btn-group {
             display: flex;
             justify-content: space-between;
-            margin-top: 30px;
+            margin-top: 40px;
+            gap: 20px;
         }
 
         .btn {
-            padding: 12px 25px;
+            padding: 16px 32px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn-prev {
-            background: #f1f1f1;
-            color: #333;
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
         }
 
         .btn-prev:hover {
-            background: #e0e0e0;
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         }
 
         .btn-next,
         .btn-submit {
-            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+            background: #091427;
             color: white;
         }
 
         .btn-next:hover,
         .btn-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.3);
         }
 
         .btn:disabled {
@@ -212,151 +359,397 @@
         }
 
         .success-message {
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
             text-align: center;
-            font-weight: 500;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.2);
         }
 
+        /* Results Page Styles */
         .result-card {
-            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            background: #091427;
             color: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 20px;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(9, 20, 39, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
         }
 
         .result-card h3 {
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             text-align: center;
-            font-size: 1.5rem;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
         }
 
         .result-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
         }
 
         .result-item {
             background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 8px;
-            padding: 15px;
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
         }
 
         .result-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin: 10px 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
             color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .result-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .section-title {
-            margin: 25px 0 15px;
-            color: #2c3e50;
-            font-size: 1.2rem;
-            font-weight: 600;
+            margin: 40px 0 25px;
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 30px;
+            background: #091427;
+            border-radius: 3px;
         }
 
         .growth-breakdown {
-            margin-top: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         }
 
         .breakdown-table {
             width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
         }
 
         .breakdown-table th,
         .breakdown-table td {
-            padding: 12px;
+            padding: 18px 20px;
             text-align: left;
-            border-bottom: 1px solid #ddd;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 18px;
         }
 
         .breakdown-table th {
-            background: #3498db;
+            background: #091427;
             color: white;
             font-weight: 600;
+            font-size: 18px;
         }
 
         .breakdown-table tr:nth-child(even) {
-            background: #f8f9fa;
+            background: #f8fafc;
         }
 
         .breakdown-table tr:hover {
-            background: #ebf3fd;
+            background: #f0f4ff;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .breakdown-table tr:last-child {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            font-weight: 700;
+        }
+
+        .breakdown-table tr:last-child:hover {
+            background: linear-gradient(135deg, #B8833A, #A67530);
         }
 
         .growth-chart {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
         }
 
         .chart-card {
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 20px;
-            background: #f8f9fa;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #091427;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #091427;
         }
 
         .chart-card h4 {
-            color: #3498db;
-            margin-bottom: 15px;
+            color: #091427;
+            margin-bottom: 20px;
             text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .chart-card p {
+            margin: 12px 0;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 18px;
+        }
+
+        .chart-card p strong {
+            color: #2d3748;
         }
 
         .chart-card.highlight {
-            border-color: #27ae60;
-            background: #e8f5e9;
+            border-color: #D69B43;
+            background: linear-gradient(135deg, #fdf8f0 0%, #fcf5ec 100%);
+            transform: scale(1.02);
+        }
+
+        .chart-card.highlight::before {
+            background: linear-gradient(90deg, #D69B43, #B8833A);
         }
 
         .chart-card.highlight h4 {
-            color: #27ae60;
+            color: #D69B43;
         }
 
         .growth-insights {
-            background: #ebf3fd;
-            padding: 20px;
-            border-radius: 8px;
-            margin-top: 20px;
-            border-left: 4px solid #3498db;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border-left: 6px solid #091427;
+            box-shadow: 0 10px 30px rgba(9, 20, 39, 0.1);
         }
 
-        @media (max-width: 600px) {
+        .growth-insights h4 {
+            margin-bottom: 20px;
+            color: #091427;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .growth-insights ul {
+            padding-left: 25px;
+        }
+
+        .growth-insights li {
+            margin: 15px 0;
+            color: #4a5568;
+            font-weight: 500;
+            line-height: 1.7;
+            font-size: 18px;
+        }
+
+        .growth-insights strong {
+            color: #2d3748;
+        }
+
+        .cta-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-section h3 {
+            margin-bottom: 20px;
+            color: #1a202c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(214, 155, 67, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #091427;
+            font-weight: bold;
+        }
+
+        small {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .error-message {
+            color: #e53e3e;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        input.error {
+            border-color: #e53e3e;
+            box-shadow: 0 0 0 4px rgba(229, 62, 62, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            .compound-interest-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .compound-interest-header {
+                padding: 30px 20px;
+            }
+
+            .compound-interest-header h1 {
+                font-size: 2rem;
+            }
+
             .progress-bar {
-                padding: 25px 20px;
+                padding: 25px 30px;
             }
 
             .progress-line {
-                left: 20px;
-                right: 20px;
+                left: 30px;
+                right: 30px;
             }
 
             .form-container {
-                padding: 20px;
+                padding: 25px;
             }
 
             .btn-group {
                 flex-direction: column;
-                gap: 10px;
+                gap: 15px;
             }
 
             .btn {
@@ -374,22 +767,151 @@
             .breakdown-table {
                 font-size: 0.9rem;
             }
+
+            .breakdown-table th,
+            .breakdown-table td {
+                padding: 15px 12px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .compound-interest-body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+
+            .growth-breakdown {
+                padding: 20px;
+            }
+
+            .cta-section {
+                padding: 25px 20px;
+            }
+        }
+
+        /* Additional Enhancements */
+        .result-item {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .result-item:hover::before {
+            left: 100%;
+        }
+
+        .chart-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.05) 0%, transparent 70%);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover::after {
+            transform: scale(1.2);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Animation */
+        .success-animation {
+            animation: successPulse 0.6s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Enhanced Focus States */
+        .form-group input:focus,
+        .form-group select:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.15);
+        }
+
+        /* Smooth Transitions */
+        .result-card,
+        .chart-card,
+        .growth-breakdown,
+        .growth-insights,
+        .cta-section {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Enhanced Button States */
+        .btn:active {
+            transform: translateY(0);
+            transition: transform 0.1s ease;
+        }
+
+        .cta-btn:active {
+            transform: translateY(-1px);
+            transition: transform 0.1s ease;
         }
     </style>
 </head>
 
-<body>
-    <div class="container">
-        <header>
+<body class="compound-interest-body">
+    <div class="compound-interest-container">
+        <header class="compound-interest-header">
             <h1>Compound Interest Calculator</h1>
-            <p>Calculate how your money grows with compound interest over time</p>
+            <p>Calculate how your money grows with compound interest over time*</p>
         </header>
 
         <div class="progress-bar">
             <div class="progress-line"></div>
-            <div class="step active">1</div>
-            <div class="step">2</div>
-            <div class="step">3</div>
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
         </div>
 
         <!-- Step 1: Investment Details -->
@@ -399,42 +921,42 @@
                 <form id="investmentForm">
                     <div class="form-group">
                         <label>Initial Investment:</label>
-                        <input type="text" name="initialInvestment" value="$10,000" required>
-                        <small style="color: #666;">Starting amount you want to invest</small>
+                        <input type="text" name="initialInvestment" placeholder="$10,000" class="compound-interest-input" required>
+                        <small>Starting amount you want to invest</small>
                     </div>
 
                     <div class="form-group">
                         <label>Monthly Contribution:</label>
-                        <input type="text" name="monthlyContribution" value="$500" required>
-                        <small style="color: #666;">Amount you'll add each month</small>
+                        <input type="text" name="monthlyContribution" placeholder="$500" class="compound-interest-input" required>
+                        <small>Amount you'll add each month</small>
                     </div>
 
                     <div class="form-group">
                         <label>Annual Interest Rate (%):</label>
-                        <input type="number" name="interestRate" value="7.5" step="0.1" required>
-                        <small style="color: #666;">Expected annual return on your investment</small>
+                        <input type="number" name="interestRate" placeholder="7.5" step="0.1" class="compound-interest-input" required>
+                        <small>Expected annual return on your investment</small>
                     </div>
 
                     <div class="form-group">
                         <label>Investment Period (years):</label>
-                        <input type="number" name="investmentPeriod" value="20" min="1" max="50" required>
-                        <small style="color: #666;">How long you plan to invest</small>
+                        <input type="number" name="investmentPeriod" placeholder="20" min="1" max="50" class="compound-interest-input" required>
+                        <small>How long you plan to invest</small>
                     </div>
 
                     <div class="form-group">
                         <label>Compound Frequency:</label>
-                        <select name="compoundFrequency" required>
+                        <select name="compoundFrequency" class="compound-interest-select" required>
                             <option value="monthly" selected>Monthly</option>
                             <option value="quarterly">Quarterly</option>
                             <option value="annually">Annually</option>
                             <option value="daily">Daily</option>
                         </select>
-                        <small style="color: #666;">How often interest is compounded</small>
+                        <small>How often interest is compounded</small>
                     </div>
 
                     <div class="form-group">
                         <label>Investment Type:</label>
-                        <select name="investmentType" required>
+                        <select name="investmentType" class="compound-interest-select" required>
                             <option value="savings" selected>Savings Account</option>
                             <option value="term-deposit">Term Deposit</option>
                             <option value="shares">Shares/Stocks</option>
@@ -454,30 +976,57 @@
             <div class="form-step" id="step2">
                 <h2 class="step-title">Get Your Investment Analysis</h2>
                 <div class="success-message">
-                    ✅ Your compound interest calculation has been completed successfully!
+                    Your compound interest calculation has been completed successfully!
                 </div>
                 <p style="text-align: center; margin-bottom: 30px;">
-                    Please provide your details to receive your personalized investment analysis
+                    Before you can access your report, please provide us with your details
                 </p>
                 <form id="contactForm">
                     <div class="form-group">
-                        <label>First Name:</label>
-                        <input type="text" name="firstName" required>
+                        <label class="required-field">First Name:</label>
+                        <input type="text" name="firstName" class="compound-interest-input" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Last Name:</label>
-                        <input type="text" name="lastName" required>
+                        <label class="required-field">Last Name:</label>
+                        <input type="text" name="lastName" class="compound-interest-input" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Phone Number:</label>
-                        <input type="tel" name="phone" required>
+                        <label class="required-field">Phone Number:</label>
+                        <div class="compound-interest-phone-container">
+                            <select name="countryCode" id="countryCode" class="compound-interest-country-select">
+                                <option value="+61">AU +61</option>
+                                <option value="+1">US +1</option>
+                                <option value="+44">UK +44</option>
+                                <option value="+33">FR +33</option>
+                                <option value="+49">DE +49</option>
+                                <option value="+81">JP +81</option>
+                                <option value="+86">CN +86</option>
+                                <option value="+91">IN +91</option>
+                                <option value="+65">SG +65</option>
+                                <option value="+64">NZ +64</option>
+                            </select>
+                            <input type="tel" name="phone" required 
+                                   placeholder="412 345 678"
+                                   title="Please enter a valid phone number"
+                                   id="phoneInput"
+                                   class="compound-interest-phone-input">
+                        </div>
+                        <small id="phoneError" class="error-message" style="color: #e53e3e; display: none;">Please enter a valid phone number</small>
                     </div>
                     
                     <div class="form-group">
-                        <label>Email Address:</label>
-                        <input type="email" name="email" required>
+                        <label class="required-field">Email Address:</label>
+                        <input type="email" name="email" class="compound-interest-input" required>
+                    </div>
+
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="communicationsConsent2" name="communicationsConsent" required>
+                            <label for="communicationsConsent2" class="required-field">I agree to receive other communications from Liviti Property, and agree to their <a href="https://liviti.com.au/privacy-policy/" target="_blank" style="color: #091427; text-decoration: underline;">privacy policy</a> and <a href="https://liviti.com.au/terms-conditions/" target="_blank" style="color: #091427; text-decoration: underline;">terms and conditions</a></label>
+                        </div>
                     </div>
 
                     <div class="btn-group">
@@ -491,6 +1040,12 @@
             <div class="form-step" id="step3">
                 <h2 class="step-title">Your Compound Interest Analysis</h2>
 
+                <!-- Success Celebration -->
+                <div class="success-message">
+                    Congratulations! Your investment journey has been calculated successfully
+                </div>
+
+                <!-- Main Results Card -->
                 <div class="result-card">
                     <h3>Investment Summary</h3>
                     <div class="result-grid">
@@ -517,8 +1072,9 @@
                     <!-- Growth comparison cards will be populated here -->
                 </div>
 
+                <!-- Investment Breakdown Table -->
                 <div class="growth-breakdown">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Investment Breakdown</h3>
+                    <h3 class="section-title">Investment Breakdown</h3>
                     <table class="breakdown-table">
                         <thead>
                             <tr>
@@ -553,7 +1109,7 @@
                                 <td id="effectiveRateBreakdown">0%</td>
                                 <td>Actual annual return including compounding</td>
                             </tr>
-                            <tr style="font-weight: bold; background: #e8f5e9;">
+                            <tr>
                                 <td>Final Balance</td>
                                 <td id="finalBalanceBreakdown">$0</td>
                                 <td>Total value at end of investment period</td>
@@ -563,7 +1119,7 @@
                 </div>
 
                 <div class="growth-insights">
-                    <h4 style="margin-bottom: 10px; color: #3498db;">💡 Key Insights</h4>
+                    <h4 style="margin-bottom: 10px; color: #D69B43;">Key Insights</h4>
                     <ul style="padding-left: 20px;">
                         <li>Your investment will grow to <strong id="finalBalanceInsight">$0</strong> over <strong id="periodInsight">20</strong> years</li>
                         <li>You'll contribute <strong id="totalContributionsInsight">$0</strong> in total</li>
@@ -573,26 +1129,29 @@
                     </ul>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Next Steps</h3>
-                    <p style="margin-bottom: 15px;">
-                        <strong>Thank you for your enquiry!</strong> One of our investment specialists will contact you within
-                        24 hours to discuss your investment strategy.
-                    </p>
+                <!-- Call to Action Section -->
+                <div class="cta-section">
+                    <h3>Need Help with Your Financial Journey?</h3>
                     <p>
-                        <strong>What happens next:</strong>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Review your compound interest analysis</li>
-                        <li>Discuss your specific investment goals</li>
-                        <li>Provide tailored investment recommendations</li>
-                        <li>Help you start your investment journey</li>
-                    </ul>
+                        Our expert brokers can help you navigate home loans, investment strategies, and financial planning. 
+                        Get personalized advice tailored to your Australian financial situation.
                     </p>
+                    <div class="cta-buttons">
+                        <button type="button" class="cta-btn">
+                            I need help with Finance
+                        </button>
+                       <a href="https://liviti.com.au/book-a-call/" target="_blank"> <button type="button" class="cta-btn">
+                            Investment Planning
+                        </button></a>
+                    </div>
                 </div>
 
-                <div class="btn-group" style="margin-top: 30px;">
-                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">Go Back</button>
-                    <button type="button" class="btn" style="background: #3498db; color: white;"
+                <!-- Action Buttons -->
+                <div class="btn-group" style="margin-top: 40px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                        ← Go Back
+                    </button>
+                    <button type="button" class="btn" style="background: #091427; color: white;"
                         onclick="location.reload()">
                         Start Over
                     </button>
@@ -623,17 +1182,31 @@
         function updateProgress(currentStep) {
             $('.step').removeClass('active completed');
             
+            // Mark previous steps as completed
             for (let i = 1; i < currentStep; i++) {
                 $('.step').eq(i - 1).addClass('completed');
             }
             
+            // Mark current step as active
             $('.step').eq(currentStep - 1).addClass('active');
             
-            const progressWidth = (currentStep - 1) * 33.33;
-            $('.progress-line::before').css('width', progressWidth + '%');
+            // Update progress line width based on current step
+            let progressWidth = 0;
+            if (currentStep === 1) progressWidth = 0;
+            else if (currentStep === 2) progressWidth = 50;
+            else if (currentStep === 3) progressWidth = 100;
+            
+            $('.progress-line').css('--progress-width', progressWidth + '%');
         }
 
         function calculateCompoundInterest() {
+            // Validate form first
+            var form = document.getElementById('investmentForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
             const formData = $('#investmentForm').serializeArray();
             const data = {};
             
@@ -647,6 +1220,24 @@
             const annualRate = parseFloat(data.interestRate);
             const years = parseInt(data.investmentPeriod);
             const compoundFrequency = data.compoundFrequency;
+
+            // Additional validation for numeric values
+            if (isNaN(initialInvestment) || initialInvestment <= 0) {
+                alert('Please enter a valid initial investment amount.');
+                return;
+            }
+            if (isNaN(monthlyContribution) || monthlyContribution < 0) {
+                alert('Please enter a valid monthly contribution amount.');
+                return;
+            }
+            if (isNaN(annualRate) || annualRate <= 0 || annualRate > 50) {
+                alert('Please enter a valid interest rate between 0.1% and 50%.');
+                return;
+            }
+            if (isNaN(years) || years <= 0 || years > 50) {
+                alert('Please enter a valid investment period between 1 and 50 years.');
+                return;
+            }
 
             // Calculate compound frequency
             let compoundsPerYear = 12; // monthly
@@ -703,13 +1294,54 @@
             nextStep(2);
         }
 
+        function validatePhoneNumber(phone, countryCode = '+61') {
+            // Remove all spaces, hyphens, and parentheses
+            const cleanPhone = phone.replace(/[\s\-\(\)]/g, '');
+            
+            // Basic phone number validation (6-15 digits)
+            const basicPattern = /^\d{6,15}$/;
+            
+            // For Australian numbers, use specific patterns
+            if (countryCode === '+61') {
+                const mobilePattern = /^4\d{8}$/;  // Mobile: 4xx xxx xxx
+                const landlinePattern = /^[2-9]\d{8}$/;  // Landline: x xxxx xxxx
+                return mobilePattern.test(cleanPhone) || landlinePattern.test(cleanPhone);
+            }
+            
+            // For other countries, use basic validation
+            return basicPattern.test(cleanPhone);
+        }
+
         function submitContact() {
+            // Get the form element
+            var form = document.getElementById('contactForm');
+            
+            // Get phone input and validate
+            var phoneInput = document.getElementById('phoneInput');
+            var phoneError = document.getElementById('phoneError');
+            var countryCode = document.getElementById('countryCode').value;
+            
+            if (phoneInput && !validatePhoneNumber(phoneInput.value, countryCode)) {
+                phoneError.style.display = 'block';
+                phoneInput.focus();
+                return;
+            } else if (phoneError) {
+                phoneError.style.display = 'none';
+            }
+            
+            // Check if the form is valid
+            if (!form.checkValidity()) {
+                // Trigger HTML5 validation display
+                form.reportValidity();
+                return;
+            }
+            
             var contactData = $('#contactForm').serialize();
             
             $('#step2 button').prop('disabled', true).text('Submitting...');
             
             $.ajax({
-                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                url: 'https://hook.us1.make.com/p8vg8uwo4vga9xybg610czcmqc3c9ceq',
                 type: 'POST',
                 data: contactData,
                 success: function(response) {
@@ -723,38 +1355,71 @@
             });
         }
 
+        function formatCurrency(value) {
+            if (isNaN(value) || value === null || value === undefined || value === Infinity || value === -Infinity) {
+                return '$0';
+            }
+            const numValue = parseFloat(value);
+            if (isNaN(numValue)) {
+                return '$0';
+            }
+            return '$' + Math.round(Math.abs(numValue)).toLocaleString();
+        }
+
+        function formatNumber(value) {
+            if (isNaN(value) || value === null || value === undefined || value === Infinity || value === -Infinity) {
+                return '0';
+            }
+            const numValue = parseFloat(value);
+            if (isNaN(numValue)) {
+                return '0';
+            }
+            return Math.round(numValue).toLocaleString();
+        }
+
         function showResults() {
             if (investmentData) {
-                // Update summary results
-                document.getElementById('totalInvestedResult').textContent = '$' + Math.round(investmentData.totalContributions).toLocaleString();
-                document.getElementById('interestEarnedResult').textContent = '$' + Math.round(investmentData.totalInterest).toLocaleString();
-                document.getElementById('finalBalanceResult').textContent = '$' + Math.round(investmentData.finalBalance).toLocaleString();
-                document.getElementById('growthRateResult').textContent = investmentData.growthRate.toFixed(1) + '%';
+                // Add success animation
+                document.querySelector('.result-card').classList.add('success-animation');
+                
+                // Update summary results with animation delay
+                setTimeout(() => {
+                    document.getElementById('totalInvestedResult').textContent = formatCurrency(investmentData.totalContributions);
+                }, 200);
+                setTimeout(() => {
+                    document.getElementById('interestEarnedResult').textContent = formatCurrency(investmentData.totalInterest);
+                }, 400);
+                setTimeout(() => {
+                    document.getElementById('finalBalanceResult').textContent = formatCurrency(investmentData.finalBalance);
+                }, 600);
+                setTimeout(() => {
+                    document.getElementById('growthRateResult').textContent = (investmentData.growthRate || 0).toFixed(1) + '%';
+                }, 800);
 
                 // Create growth comparison cards
                 const growthChartHtml = `
                     <div class="chart-card">
-                        <h4>Your Investment</h4>
+                        <h4>💰 Your Investment</h4>
                         <p><strong>Initial:</strong> $${investmentData.initialInvestment.toLocaleString()}</p>
                         <p><strong>Monthly:</strong> $${investmentData.monthlyContribution.toLocaleString()}</p>
                         <p><strong>Final:</strong> $${Math.round(investmentData.finalBalance).toLocaleString()}</p>
                         <p><strong>Growth:</strong> ${investmentData.growthRate.toFixed(1)}%</p>
                     </div>
                     <div class="chart-card highlight">
-                        <h4>Compound Effect</h4>
+                        <h4>🚀 Compound Effect</h4>
                         <p><strong>Total Interest:</strong> $${Math.round(investmentData.totalInterest).toLocaleString()}</p>
                         <p><strong>Compound Bonus:</strong> $${Math.round(investmentData.compoundEffect).toLocaleString()}</p>
                         <p><strong>Effective Rate:</strong> ${investmentData.effectiveAnnualRate.toFixed(2)}%</p>
                         <p><strong>Years:</strong> ${investmentData.years}</p>
                     </div>
                     <div class="chart-card">
-                        <h4>Simple Interest Comparison</h4>
+                        <h4>📊 Simple Interest Comparison</h4>
                         <p><strong>Simple Interest:</strong> $${Math.round(investmentData.totalInterest - investmentData.compoundEffect).toLocaleString()}</p>
                         <p><strong>Compound Bonus:</strong> $${Math.round(investmentData.compoundEffect).toLocaleString()}</p>
                         <p><strong>Difference:</strong> ${((investmentData.compoundEffect / (investmentData.totalInterest - investmentData.compoundEffect)) * 100).toFixed(1)}%</p>
                     </div>
                     <div class="chart-card">
-                        <h4>Investment Breakdown</h4>
+                        <h4>📈 Investment Breakdown</h4>
                         <p><strong>Your Contributions:</strong> $${Math.round(investmentData.totalContributions).toLocaleString()}</p>
                         <p><strong>Interest Earned:</strong> $${Math.round(investmentData.totalInterest).toLocaleString()}</p>
                         <p><strong>Contribution %:</strong> ${((investmentData.totalContributions / investmentData.finalBalance) * 100).toFixed(1)}%</p>
@@ -787,13 +1452,40 @@
             // Add input formatting for currency fields
             $('input[name="initialInvestment"], input[name="monthlyContribution"]')
                 .on('blur', function () {
-                    this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 0
-                    });
+                    const rawValue = this.value.replace(/[^0-9.-]+/g, '');
+                    if (rawValue && !isNaN(parseFloat(rawValue))) {
+                        this.value = '$' + parseFloat(rawValue).toLocaleString('en-AU', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0
+                        });
+                    } else if (rawValue === '' || rawValue === '0') {
+                        this.value = '';
+                    }
                 });
+
+            // Add phone number validation on input
+            $('#phoneInput').on('input blur', function() {
+                var phoneInput = $(this);
+                var phoneError = $('#phoneError');
+                var countryCode = $('#countryCode').val();
+                
+                if (phoneInput.val().length > 0) {
+                    if (validatePhoneNumber(phoneInput.val(), countryCode)) {
+                        phoneError.hide();
+                        phoneInput.removeClass('error');
+                    } else {
+                        phoneError.show();
+                        phoneInput.addClass('error');
+                    }
+                }
+            });
         });
     </script>
 </body>
 
 </html> 
+
+
+
+
+

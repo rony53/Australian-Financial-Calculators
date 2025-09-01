@@ -5,66 +5,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Income Gross Up Calculator - Australia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: #333;
+        .income-gross-up-body {
+            background: white;
+            color: #1a202c;
             line-height: 1.6;
             padding: 20px;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 800px;
+        .income-gross-up-container {
+            max-width: 1000px;
             margin: 0 auto;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .income-gross-up-header {
+            background: #091427;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
             overflow: hidden;
         }
 
-        header {
-            background: linear-gradient(90deg, #ff6b35 0%, #f7931e 100%);
-            color: white;
-            text-align: center;
-            padding: 25px 20px;
+        .income-gross-up-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
         }
 
-        header h1 {
-            font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 1.8rem;
+        .income-gross-up-header h1 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
         }
 
-        header p {
-            opacity: 0.9;
-            font-weight: 300;
+        .income-gross-up-header p {
+            opacity: 0.95;
+            font-weight: 400;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
         }
 
         .progress-bar {
             display: flex;
             justify-content: space-between;
-            padding: 25px 40px;
+            padding: 30px 50px;
             position: relative;
+            background: #f8fafc;
         }
 
         .progress-line {
             position: absolute;
             top: 50%;
-            left: 40px;
-            right: 40px;
-            height: 4px;
-            background: #e0e0e0;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e2e8f0;
             transform: translateY(-50%);
             z-index: 1;
+            border-radius: 2px;
+            --progress-width: 0%;
+            overflow: hidden;
         }
 
         .progress-line::before {
@@ -73,57 +97,85 @@
             left: 0;
             top: 0;
             height: 100%;
-            width: 25%;
-            background: #ff6b35;
+            width: var(--progress-width);
+            background: #091427;
+            border-radius: 2px;
             z-index: 2;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(9, 20, 39, 0.3);
+        }
+
+        .progress-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: rgba(9, 20, 39, 0.3);
+            border-radius: 2px;
+            z-index: 1;
+            filter: blur(2px);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .step {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             background: white;
-            border: 3px solid #e0e0e0;
+            border: 3px solid #091427;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #777;
+            color: #64748b;
             font-weight: 600;
             position: relative;
             z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
 
         .step.active {
-            border-color: #ff6b35;
-            color: #ff6b35;
-            background: #fff3e0;
+            border-color: #091427;
+            color: #091427;
+            background: #f0f4ff;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
         }
 
         .step.completed {
-            background: #ff6b35;
+            background: #091427;
             color: white;
-            border-color: #ff6b35;
+            border-color: #091427;
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+            transform: scale(1.05);
+        }
+
+        .step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .form-container {
-            padding: 30px;
+            padding: 40px;
         }
 
         .form-step {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeInUp 0.6s ease;
         }
 
         .form-step.active {
             display: block;
         }
 
-        @keyframes fadeIn {
+        @keyframes fadeInUp {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(30px);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -132,77 +184,114 @@
 
         .step-title {
             text-align: center;
-            margin-bottom: 30px;
-            color: #2c3e50;
-            font-weight: 600;
-            font-size: 1.4rem;
+            margin-bottom: 40px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .step-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #091427;
+            border-radius: 2px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 18px;
         }
 
-        input,
-        select,
-        textarea {
+        .income-gross-up-input,
+        .income-gross-up-select,
+        .income-gross-up-textarea {
             width: 100%;
-            padding: 14px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-size: 16px;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            background: #f8fafc;
         }
 
-        input:focus,
-        select:focus,
-        textarea:focus {
-            border-color: #ff6b35;
+        .income-gross-up-input:focus,
+        .income-gross-up-select:focus,
+        .income-gross-up-textarea:focus {
+            border-color: #091427;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
         }
 
         .btn-group {
             display: flex;
             justify-content: space-between;
-            margin-top: 30px;
+            margin-top: 40px;
+            gap: 20px;
         }
 
         .btn {
-            padding: 12px 25px;
+            padding: 16px 32px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn-prev {
-            background: #f1f1f1;
-            color: #333;
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
         }
 
         .btn-prev:hover {
-            background: #e0e0e0;
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         }
 
         .btn-next,
         .btn-submit {
-            background: linear-gradient(90deg, #ff6b35 0%, #f7931e 100%);
+            background: #091427;
             color: white;
         }
 
         .btn-next:hover,
         .btn-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.3);
         }
 
         .btn:disabled {
@@ -212,93 +301,403 @@
         }
 
         .success-message {
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
             text-align: center;
-            font-weight: 500;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.2);
         }
 
         .result-card {
-            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            background: #091427;
             color: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 20px;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(9, 20, 39, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
         }
 
         .result-card h3 {
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             text-align: center;
-            font-size: 1.5rem;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
         }
 
         .result-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
         }
 
         .result-item {
             background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 8px;
-            padding: 15px;
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
         }
 
         .result-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin: 10px 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
             color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .result-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .section-title {
-            margin: 25px 0 15px;
-            color: #2c3e50;
-            font-size: 1.2rem;
+            margin: 40px 0 25px;
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 30px;
+            background: #091427;
+            border-radius: 3px;
+        }
+
+        .growth-breakdown {
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 18px;
+        }
+
+        .breakdown-table th {
+            background: #091427;
+            color: white;
             font-weight: 600;
+            font-size: 18px;
+        }
+
+        .breakdown-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .breakdown-table tr:hover {
+            background: #f0f4ff;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .breakdown-table tr:last-child {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            font-weight: 700;
+        }
+
+        .breakdown-table tr:last-child:hover {
+            background: linear-gradient(135deg, #B8833A, #A67230);
+        }
+
+        .growth-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .chart-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #091427;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #091427;
+        }
+
+        .chart-card h4 {
+            color: #091427;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .chart-card p {
+            margin: 12px 0;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 18px;
+        }
+
+        .chart-card p strong {
+            color: #2d3748;
+        }
+
+        .chart-card.highlight {
+            border-color: #D69B43;
+            background: linear-gradient(135deg, #fdf6e8 0%, #fef3e0 100%);
+            transform: scale(1.02);
+        }
+
+        .chart-card.highlight::before {
+            background: linear-gradient(90deg, #D69B43, #B8833A);
+        }
+
+        .chart-card.highlight h4 {
+            color: #D69B43;
+        }
+
+        .growth-insights {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border-left: 6px solid #091427;
+            box-shadow: 0 10px 30px rgba(9, 20, 39, 0.1);
+        }
+
+        .growth-insights h4 {
+            margin-bottom: 20px;
+            color: #091427;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .growth-insights ul {
+            padding-left: 25px;
+        }
+
+        .growth-insights li {
+            margin: 15px 0;
+            color: #4a5568;
+            font-weight: 500;
+            line-height: 1.7;
+        }
+
+        .growth-insights strong {
+            color: #2d3748;
+        }
+
+        .cta-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-section h3 {
+            margin-bottom: 20px;
+            color: #1a202c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(214, 155, 67, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #091427;
+            font-weight: bold;
+        }
+
+        small {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
         }
 
         .info-box {
-            background: #fff3e0;
-            border-left: 4px solid #ff6b35;
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 0 8px 8px 0;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            border-left: 4px solid #091427;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 0 12px 12px 0;
+            box-shadow: 0 4px 15px rgba(9, 20, 39, 0.1);
         }
 
         .info-box h4 {
-            color: #ff6b35;
+            color: #091427;
             margin-bottom: 10px;
+            font-weight: 700;
         }
 
-        @media (max-width: 600px) {
+        .info-box p {
+            color: #4a5568;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            .income-gross-up-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .income-gross-up-header {
+                padding: 30px 20px;
+            }
+
+            .income-gross-up-header h1 {
+                font-size: 2rem;
+            }
+
             .progress-bar {
-                padding: 25px 20px;
+                padding: 25px 30px;
             }
 
             .progress-line {
-                left: 20px;
-                right: 20px;
+                left: 30px;
+                right: 30px;
             }
 
             .form-container {
-                padding: 20px;
+                padding: 25px;
             }
 
             .btn-group {
                 flex-direction: column;
-                gap: 10px;
+                gap: 15px;
             }
 
             .btn {
@@ -308,158 +707,197 @@
             .result-grid {
                 grid-template-columns: 1fr;
             }
+
+            .growth-chart {
+                grid-template-columns: 1fr;
+            }
+
+            .breakdown-table {
+                font-size: 0.9rem;
+            }
+
+            .breakdown-table th,
+            .breakdown-table td {
+                padding: 15px 12px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+
+            .growth-breakdown {
+                padding: 20px;
+            }
+
+            .cta-section {
+                padding: 25px 20px;
+            }
         }
     </style>
 </head>
 
-<body>
-    <div class="container">
-        <header>
-            <h1>Income Gross Up Calculator - Australia</h1>
-            <p>Calculate your gross income from net income and deductions</p>
+<body class="income-gross-up-body">
+    <div class="income-gross-up-container">
+        <header class="income-gross-up-header">
+            <h1>Income Gross Up Calculator</h1>
+            <p>Calculate your gross income from net income and deductions for loan applications*</p>
         </header>
 
         <div class="progress-bar">
             <div class="progress-line"></div>
-            <div class="step active">1</div>
-            <div class="step">2</div>
-            <div class="step">3</div>
-            <div class="step">4</div>
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
         </div>
 
         <!-- Step 1: Income Details -->
         <div class="form-container">
             <div class="form-step active" id="step1">
-                <h2 class="step-title">Income Details</h2>
+                <h2 class="step-title">Your Income Details</h2>
                 <div class="info-box">
                     <h4>What is Income Gross Up?</h4>
-                    <p>Income gross up is the process of calculating your gross (pre-tax) income from your net (after-tax) income. This is essential for loan applications, salary negotiations, and financial planning.</p>
+                    <p>Income gross up is the process of calculating your gross (pre-tax) income from your net (after-tax) income. This is essential for loan applications, salary negotiations, and financial planning in Australia.</p>
                 </div>
                 <form id="incomeForm">
                     <div class="form-group">
                         <label>Net Income (After Tax):</label>
-                        <input type="number" name="netIncome" placeholder="Enter your net income" step="0.01" required>
+                        <input type="text" name="netIncome" placeholder="$5,000" required>
+                        <small>Your take-home pay after all taxes and deductions</small>
                     </div>
                     
                     <div class="form-group">
                         <label>Income Frequency:</label>
                         <select name="incomeFrequency" required>
-                            <option value="">Select frequency</option>
                             <option value="weekly">Weekly</option>
                             <option value="fortnightly">Fortnightly</option>
-                            <option value="monthly">Monthly</option>
+                            <option value="monthly" selected>Monthly</option>
                             <option value="quarterly">Quarterly</option>
                             <option value="annually">Annually</option>
                         </select>
+                        <small>How often you receive this income</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tax Year:</label>
+                        <select name="taxYear" required>
+                            <option value="2024-25" selected>2024-25</option>
+                            <option value="2023-24">2023-24</option>
+                        </select>
+                        <small>Australian financial year for tax calculations</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Residency Status:</label>
+                        <select name="residencyStatus" required>
+                            <option value="resident" selected>Australian Resident</option>
+                            <option value="non-resident">Non-Resident</option>
+                        </select>
+                        <small>Your tax residency status in Australia</small>
                     </div>
 
                     <div class="btn-group">
                         <div></div>
-                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                        <button type="button" class="btn btn-next" onclick="validateAndNextStep(2)">Next: Deductions</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Step 2: Deductions and Allowances -->
+            <!-- Step 2: Contact Details -->
             <div class="form-step" id="step2">
-                <h2 class="step-title">Deductions & Allowances</h2>
-                
-                <div class="info-box">
-                    <h4>Australian Tax Deductions</h4>
-                    <p>Include any work-related expenses, charitable donations, and other tax deductions that reduce your taxable income.</p>
+                <h2 class="step-title">Get Your Gross Income Analysis</h2>
+                <div class="success-message">
+                    ? Your income gross up calculation has been completed successfully!
                 </div>
-
-                <form id="deductionsForm">
+                <p style="text-align: center; margin-bottom: 30px;">
+                    Before you can access your detailed report, please provide us with your details
+                </p>
+                <form id="contactForm">
                     <div class="form-group">
-                        <label>Work-Related Expenses:</label>
-                        <input type="number" name="workExpenses" placeholder="0" step="0.01">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Charitable Donations:</label>
-                        <input type="number" name="charitableDonations" placeholder="0" step="0.01">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Investment Deductions:</label>
-                        <input type="number" name="investmentDeductions" placeholder="0" step="0.01">
-                    </div>
-
-                    <div class="form-group">
-                        <label>Other Deductions:</label>
-                        <input type="number" name="otherDeductions" placeholder="0" step="0.01">
-                    </div>
-
-                    <div class="form-group">
-                        <label>HELP/HECS Debt:</label>
-                        <select name="hecsDebt">
-                            <option value="0">No HELP/HECS debt</option>
-                            <option value="1">Has HELP/HECS debt</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Medicare Levy Surcharge:</label>
-                        <select name="medicareSurcharge">
-                            <option value="0">No surcharge</option>
-                            <option value="1">Tier 1 (1%)</option>
-                            <option value="2">Tier 2 (1.25%)</option>
-                            <option value="3">Tier 3 (1.5%)</option>
-                        </select>
-                    </div>
-
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
-                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Step 3: Personal Information -->
-            <div class="form-step" id="step3">
-                <h2 class="step-title">Personal Information</h2>
-                <div class="info-box">
-                    <h4>Why We Need Your Details</h4>
-                    <p>Your contact information helps us provide personalized gross up calculations and follow up with detailed analysis of your income breakdown.</p>
-                </div>
-                <form id="personalForm">
-                    <div class="form-group">
-                        <label>First Name:</label>
+                        <label class="required-field">First Name:</label>
                         <input type="text" name="firstName" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Last Name:</label>
+                        <label class="required-field">Last Name:</label>
                         <input type="text" name="lastName" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Phone Number:</label>
-                        <input type="tel" name="phone" required>
+                        <label class="required-field">Phone Number:</label>
+                        <input type="tel" name="phone" required 
+                               pattern="^(\+61|0)[2-9]\d{8}$|^(\+61|0)4\d{8}$" 
+                               placeholder="e.g., 0412 345 678 or +61 412 345 678"
+                               title="Please enter a valid Australian phone number (mobile: 04xx xxx xxx or landline: 0x xxxx xxxx)"
+                               id="phoneInput">
+                        <small id="phoneError" class="error-message" style="color: #e53e3e; display: none;">Please enter a valid Australian phone number</small>
                     </div>
                     
                     <div class="form-group">
-                        <label>Email Address:</label>
+                        <label class="required-field">Email Address:</label>
                         <input type="email" name="email" required>
                     </div>
 
+                    <div class="form-group">
+                        <label>Occupation:</label>
+                        <select name="occupation">
+                            <option value="">Select your occupation</option>
+                            <option value="employee">Employee</option>
+                            <option value="self-employed">Self-Employed</option>
+                            <option value="business-owner">Business Owner</option>
+                            <option value="contractor">Contractor</option>
+                            <option value="professional">Professional</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="communicationsConsent2" name="communicationsConsent" required>
+                            <label for="communicationsConsent2" class="required-field">I agree to receive other communications from Liviti Property, and agree to their <a href="https://liviti.com.au/privacy-policy/" target="_blank" style="color: #091427; text-decoration: underline;">privacy policy</a> and <a href="https://liviti.com.au/terms-conditions/" target="_blank" style="color: #091427; text-decoration: underline;">terms and conditions</a></label>
+                        </div>
+                    </div>
+
                     <div class="btn-group">
-                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
-                        <button type="button" class="btn btn-next" onclick="calculateGrossUp()">Calculate</button>
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-submit" onclick="calculateGrossUp()">Get My Analysis</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Step 4: Results -->
-            <div class="form-step" id="step4">
-                <h2 class="step-title">Your Gross Income Results</h2>
+            <!-- Step 3: Results -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Your Income Gross Up Analysis</h2>
 
+                <!-- Success Celebration -->
+                <div class="success-message">
+                    Congratulations! Your gross income calculation has been completed successfully
+                </div>
+
+                <!-- Main Results Card -->
                 <div class="result-card">
                     <h3>Income Gross Up Summary</h3>
                     <div class="result-grid">
                         <div class="result-item">
                             <div class="result-label">Gross Income</div>
-                            <div class="result-value" id="grossIncome">$0</div>
+                            <div class="result-value" id="grossIncomeResult">$0</div>
                         </div>
                         <div class="result-item">
                             <div class="result-label">Net Income</div>
@@ -467,35 +905,101 @@
                         </div>
                         <div class="result-item">
                             <div class="result-label">Total Tax</div>
-                            <div class="result-value" id="totalTax">$0</div>
+                            <div class="result-value" id="totalTaxResult">$0</div>
                         </div>
                         <div class="result-item">
                             <div class="result-label">Effective Tax Rate</div>
-                            <div class="result-value" id="effectiveTaxRate">0%</div>
+                            <div class="result-value" id="effectiveTaxRateResult">0%</div>
                         </div>
                     </div>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Breakdown</h3>
-                    <div id="taxBreakdown">
-                        <!-- Tax breakdown will be populated here -->
-                    </div>
+                <div class="growth-chart" id="incomeChart">
+                    <!-- Income breakdown cards will be populated here -->
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #fff3e0; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #ff6b35;">Important Notes</h3>
+                <!-- Income Breakdown Table -->
+                <div class="growth-breakdown">
+                    <h3 class="section-title">Income Breakdown</h3>
+                    <table class="breakdown-table">
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Annual Amount</th>
+                                <th>Monthly Amount</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Gross Income</td>
+                                <td id="grossIncomeBreakdown">$0</td>
+                                <td id="grossIncomeMonthly">$0</td>
+                                <td>Total income before tax</td>
+                            </tr>
+                            <tr>
+                                <td>Income Tax</td>
+                                <td id="incomeTaxBreakdown">$0</td>
+                                <td id="incomeTaxMonthly">$0</td>
+                                <td>Federal income tax payable</td>
+                            </tr>
+                            <tr>
+                                <td>Medicare Levy</td>
+                                <td id="medicareLevyBreakdown">$0</td>
+                                <td id="medicareLevyMonthly">$0</td>
+                                <td>2% Medicare levy (residents)</td>
+                            </tr>
+                            <tr>
+                                <td>HELP/HECS Repayment</td>
+                                <td id="hecsRepaymentBreakdown">$0</td>
+                                <td id="hecsRepaymentMonthly">$0</td>
+                                <td>Student loan repayment (if applicable)</td>
+                            </tr>
+                            <tr>
+                                <td>Net Income</td>
+                                <td id="netIncomeBreakdown">$0</td>
+                                <td id="netIncomeMonthly">$0</td>
+                                <td>Take-home pay after all deductions</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="growth-insights">
+                    <h4 style="margin-bottom: 10px; color: #091427;">Key Insights</h4>
                     <ul style="padding-left: 20px;">
-                        <li>This calculation is based on current Australian tax rates</li>
-                        <li>Results are estimates and may vary based on individual circumstances</li>
-                        <li>Consult with a tax professional for accurate calculations</li>
-                        <li>Medicare levy and surcharge are included in calculations</li>
+                        <li>Your gross annual income is <strong id="grossAnnualInsight">$0</strong></li>
+                        <li>You pay approximately <strong id="taxRateInsight">0%</strong> effective tax rate</li>
+                        <li>Your monthly gross income is <strong id="monthlyGrossInsight">$0</strong></li>
+                        <li>Total tax and levies amount to <strong id="totalTaxInsight">$0</strong> annually</li>
+                        <li>This gross up calculation is suitable for <strong>loan applications and salary negotiations</strong></li>
                     </ul>
                 </div>
 
-                <div class="btn-group" style="margin-top: 30px;">
-                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
-                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">
+                <!-- Call to Action Section -->
+                <div class="cta-section">
+                    <h3>Need Help with Your Financial Journey?</h3>
+                    <p>
+                        Our expert brokers can help you navigate home loans, investment strategies, and financial planning. 
+                        Get personalized advice tailored to your Australian financial situation.
+                    </p>
+                    <div class="cta-buttons">
+                        <button type="button" class="cta-btn">
+                            I need help with Finance
+                        </button>
+                       <a href="https://liviti.com.au/book-a-call/" target="_blank"> <button type="button" class="cta-btn">
+                            Financial Planning
+                        </button></a>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="btn-group" style="margin-top: 40px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                        ? Go Back
+                    </button>
+                    <button type="button" class="btn" style="background: #091427; color: white;"
+                        onclick="location.reload()">
                         Start Over
                     </button>
                 </div>
@@ -504,32 +1008,55 @@
     </div>
 
     <script>
-        // Global variable to store gross up data
         let grossUpData = null;
 
-        // Function to navigate between steps
         function nextStep(step) {
-            // Hide current step
             $('#step' + (step - 1)).removeClass('active');
-            // Show next step
             $('#step' + step).addClass('active');
-            // Update progress bar
             updateProgress(step);
+
+            if (step === 3) {
+                showResults();
+            }
         }
 
         function prevStep(step) {
-            // Hide current step
             $('#step' + (step + 1)).removeClass('active');
-            // Show previous step
             $('#step' + step).addClass('active');
-            // Update progress bar
             updateProgress(step);
+        }
+
+        function validateAndNextStep(step) {
+            // Validate income form before proceeding to next step
+            var incomeForm = document.getElementById('incomeForm');
+            if (!incomeForm.checkValidity()) {
+                incomeForm.reportValidity();
+                return;
+            }
+
+            // Additional validation for income form
+            const incomeFormData = $('#incomeForm').serializeArray();
+            const incomeData = {};
+            
+            $.each(incomeFormData, function(i, field) {
+                incomeData[field.name] = field.value;
+            });
+
+            const netIncome = parseFloat(incomeData.netIncome.replace(/[^0-9.-]+/g, ''));
+            
+            if (isNaN(netIncome) || netIncome <= 0) {
+                alert('Please enter a valid net income amount.');
+                return;
+            }
+
+            // If validation passes, proceed to next step
+            nextStep(step);
         }
 
         function updateProgress(currentStep) {
             $('.step').removeClass('active completed');
             
-            // Mark all steps up to current as completed
+            // Mark previous steps as completed
             for (let i = 1; i < currentStep; i++) {
                 $('.step').eq(i - 1).addClass('completed');
             }
@@ -537,22 +1064,50 @@
             // Mark current step as active
             $('.step').eq(currentStep - 1).addClass('active');
             
-            // Update progress line
-            const progressWidth = (currentStep - 1) * 25;
-            $('.progress-line::before').css('width', progressWidth + '%');
+            // Update progress line width based on current step
+            let progressWidth = 0;
+            if (currentStep === 1) progressWidth = 0;
+            else if (currentStep === 2) progressWidth = 50;
+            else if (currentStep === 3) progressWidth = 100;
+            
+            $('.progress-line').css('--progress-width', progressWidth + '%');
         }
 
         function calculateGrossUp() {
-            // Get form values
-            const netIncome = parseFloat($('input[name="netIncome"]').val()) || 0;
-            const incomeFrequency = $('select[name="incomeFrequency"]').val();
-            const taxYear = $('select[name="taxYear"]').val();
-            const workExpenses = parseFloat($('input[name="workExpenses"]').val()) || 0;
-            const charitableDonations = parseFloat($('input[name="charitableDonations"]').val()) || 0;
-            const investmentDeductions = parseFloat($('input[name="investmentDeductions"]').val()) || 0;
-            const otherDeductions = parseFloat($('input[name="otherDeductions"]').val()) || 0;
-            const hecsDebt = $('select[name="hecsDebt"]').val();
-            const medicareSurcharge = $('select[name="medicareSurcharge"]').val();
+            // Validate contact form first (current step)
+            var contactForm = document.getElementById('contactForm');
+            if (!contactForm.checkValidity()) {
+                contactForm.reportValidity();
+                return;
+            }
+
+            // Get income form data from step 1
+            const incomeFormData = $('#incomeForm').serializeArray();
+            const incomeData = {};
+            
+            $.each(incomeFormData, function(i, field) {
+                incomeData[field.name] = field.value;
+            });
+
+            // Parse numeric values from income form
+            const netIncome = parseFloat(incomeData.netIncome.replace(/[^0-9.-]+/g, ''));
+            const incomeFrequency = incomeData.incomeFrequency;
+            const taxYear = incomeData.taxYear;
+            const residencyStatus = incomeData.residencyStatus;
+
+            // Additional validation for income form numeric values
+            if (isNaN(netIncome) || netIncome <= 0) {
+                alert('Please enter a valid net income amount in Step 1.');
+                prevStep(1); // Go back to step 1 to fix the issue
+                return;
+            }
+
+            // Validate that all required income fields are filled
+            if (!incomeData.netIncome || !incomeFrequency || !taxYear || !residencyStatus) {
+                alert('Please complete all fields in Step 1 before proceeding.');
+                prevStep(1); // Go back to step 1 to complete the form
+                return;
+            }
 
             // Convert to annual amounts
             const frequencyMultipliers = {
@@ -565,90 +1120,54 @@
 
             const multiplier = frequencyMultipliers[incomeFrequency];
             const annualNetIncome = netIncome * multiplier;
-            const totalDeductions = workExpenses + charitableDonations + investmentDeductions + otherDeductions;
 
             // Calculate gross income using reverse tax calculation
-            const grossIncome = calculateGrossFromNet(annualNetIncome, totalDeductions, hecsDebt, medicareSurcharge, taxYear);
+            const grossIncome = calculateGrossFromNet(annualNetIncome, residencyStatus, taxYear);
             
+            // Validate calculation results
+            if (isNaN(grossIncome) || grossIncome <= 0) {
+                alert('Error: Unable to calculate gross income. Please check your input values.');
+                prevStep(1);
+                return;
+            }
+            
+            // Calculate tax components
+            const taxBreakdown = calculateTaxBreakdown(grossIncome, residencyStatus);
             const totalTax = grossIncome - annualNetIncome;
             const effectiveTaxRate = (totalTax / grossIncome) * 100;
+            
+            // Validate tax breakdown results
+            if (!taxBreakdown || isNaN(totalTax) || isNaN(effectiveTaxRate)) {
+                alert('Error: Unable to calculate tax breakdown. Please try again.');
+                prevStep(1);
+                return;
+            }
 
             grossUpData = {
                 netIncome: annualNetIncome,
                 grossIncome: grossIncome,
                 totalTax: totalTax,
                 effectiveTaxRate: effectiveTaxRate,
-                deductions: totalDeductions,
                 frequency: incomeFrequency,
-                multiplier: multiplier
+                multiplier: multiplier,
+                taxBreakdown: taxBreakdown,
+                residencyStatus: residencyStatus,
+                taxYear: taxYear
             };
 
-            showGrossUpResults();
-            nextStep(4);
+            nextStep(3);
         }
 
-        function calculateGrossFromNet(netIncome, deductions, hecsDebt, medicareSurcharge, taxYear) {
-            // Simplified Australian tax calculation (2024-25 rates)
+        function calculateGrossFromNet(netIncome, residencyStatus, taxYear) {
+            // Simplified Australian tax calculation for 2024-25
             let grossIncome = netIncome;
             let maxIterations = 10;
             let iteration = 0;
 
             while (iteration < maxIterations) {
-                const taxableIncome = grossIncome - deductions;
-                
-                // Calculate tax based on 2024-25 rates
-                let tax = 0;
-                if (taxableIncome <= 18200) {
-                    tax = 0;
-                } else if (taxableIncome <= 45000) {
-                    tax = (taxableIncome - 18200) * 0.19;
-                } else if (taxableIncome <= 135000) {
-                    tax = 5092 + (taxableIncome - 45000) * 0.325;
-                } else if (taxableIncome <= 190000) {
-                    tax = 29467 + (taxableIncome - 135000) * 0.37;
-                } else {
-                    tax = 49867 + (taxableIncome - 190000) * 0.45;
-                }
-
-                // Add Medicare Levy (2%)
-                const medicareLevy = taxableIncome * 0.02;
-                tax += medicareLevy;
-
-                // Add Medicare Levy Surcharge
-                if (medicareSurcharge > 0) {
-                    const surchargeRates = [0, 0.01, 0.0125, 0.015];
-                    const surcharge = taxableIncome * surchargeRates[medicareSurcharge];
-                    tax += surcharge;
-                }
-
-                // Add HELP/HECS repayment
-                if (hecsDebt == 1) {
-                    let hecsRate = 0;
-                    if (taxableIncome <= 51995) hecsRate = 0;
-                    else if (taxableIncome <= 57109) hecsRate = 0.01;
-                    else if (taxableIncome <= 60266) hecsRate = 0.02;
-                    else if (taxableIncome <= 63423) hecsRate = 0.025;
-                    else if (taxableIncome <= 66580) hecsRate = 0.03;
-                    else if (taxableIncome <= 69737) hecsRate = 0.035;
-                    else if (taxableIncome <= 72894) hecsRate = 0.04;
-                    else if (taxableIncome <= 76051) hecsRate = 0.045;
-                    else if (taxableIncome <= 79208) hecsRate = 0.05;
-                    else if (taxableIncome <= 82365) hecsRate = 0.055;
-                    else if (taxableIncome <= 85522) hecsRate = 0.06;
-                    else if (taxableIncome <= 88679) hecsRate = 0.065;
-                    else if (taxableIncome <= 91836) hecsRate = 0.07;
-                    else if (taxableIncome <= 94993) hecsRate = 0.075;
-                    else if (taxableIncome <= 98150) hecsRate = 0.08;
-                    else if (taxableIncome <= 101307) hecsRate = 0.085;
-                    else if (taxableIncome <= 104464) hecsRate = 0.09;
-                    else if (taxableIncome <= 107621) hecsRate = 0.095;
-                    else hecsRate = 0.10;
-                    
-                    const hecsRepayment = taxableIncome * hecsRate;
-                    tax += hecsRepayment;
-                }
-
-                const calculatedNet = grossIncome - tax;
+                const taxBreakdown = calculateTaxBreakdown(grossIncome, residencyStatus);
+                const totalTax = taxBreakdown.incomeTax + taxBreakdown.medicareLevy + taxBreakdown.hecsRepayment;
+                const calculatedNet = grossIncome - totalTax;
                 
                 if (Math.abs(calculatedNet - netIncome) < 1) {
                     break;
@@ -661,64 +1180,205 @@
             return Math.round(grossIncome);
         }
 
-        function showGrossUpResults() {
-            if (grossUpData) {
-                // Update result values
-                document.getElementById('grossIncome').textContent = '$' + grossUpData.grossIncome.toLocaleString('en-AU');
-                document.getElementById('netIncomeResult').textContent = '$' + grossUpData.netIncome.toLocaleString('en-AU');
-                document.getElementById('totalTax').textContent = '$' + grossUpData.totalTax.toLocaleString('en-AU');
-                document.getElementById('effectiveTaxRate').textContent = grossUpData.effectiveTaxRate.toFixed(1) + '%';
+        function calculateTaxBreakdown(grossIncome, residencyStatus) {
+            let incomeTax = 0;
+            let medicareLevy = 0;
+            let hecsRepayment = 0;
 
-                // Show breakdown
-                const breakdown = `
-                    <p><strong>Annual Breakdown:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Gross Income: $${grossUpData.grossIncome.toLocaleString('en-AU')}</li>
-                        <li>Total Deductions: $${grossUpData.deductions.toLocaleString('en-AU')}</li>
-                        <li>Taxable Income: $${(grossUpData.grossIncome - grossUpData.deductions).toLocaleString('en-AU')}</li>
-                        <li>Total Tax: $${grossUpData.totalTax.toLocaleString('en-AU')}</li>
-                        <li>Net Income: $${grossUpData.netIncome.toLocaleString('en-AU')}</li>
-                    </ul>
-                    <p style="margin-top: 15px;"><strong>${grossUpData.frequency.charAt(0).toUpperCase() + grossUpData.frequency.slice(1)} Breakdown:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Gross Income: $${(grossUpData.grossIncome / grossUpData.multiplier).toLocaleString('en-AU', {minimumFractionDigits: 2})}</li>
-                        <li>Net Income: $${(grossUpData.netIncome / grossUpData.multiplier).toLocaleString('en-AU', {minimumFractionDigits: 2})}</li>
-                    </ul>
+            // Calculate income tax based on 2024-25 brackets
+            if (residencyStatus === 'resident') {
+                if (grossIncome <= 18200) {
+                    incomeTax = 0;
+                } else if (grossIncome <= 45000) {
+                    incomeTax = (grossIncome - 18200) * 0.19;
+                } else if (grossIncome <= 135000) {
+                    incomeTax = 5092 + (grossIncome - 45000) * 0.325;
+                } else if (grossIncome <= 190000) {
+                    incomeTax = 34467 + (grossIncome - 135000) * 0.37;
+                } else {
+                    incomeTax = 54817 + (grossIncome - 190000) * 0.45;
+                }
+
+                // Medicare Levy (2% for residents above threshold)
+                if (grossIncome > 23226) {
+                    medicareLevy = grossIncome * 0.02;
+                }
+            } else {
+                // Non-resident tax rates
+                if (grossIncome <= 135000) {
+                    incomeTax = grossIncome * 0.325;
+                } else if (grossIncome <= 190000) {
+                    incomeTax = 43875 + (grossIncome - 135000) * 0.37;
+                } else {
+                    incomeTax = 64225 + (grossIncome - 190000) * 0.45;
+                }
+            }
+
+            // Simplified HELP/HECS repayment (estimate based on income)
+            if (grossIncome > 51550) {
+                let hecsRate = 0.01; // Simplified rate
+                if (grossIncome > 70000) hecsRate = 0.02;
+                if (grossIncome > 90000) hecsRate = 0.04;
+                if (grossIncome > 110000) hecsRate = 0.06;
+                if (grossIncome > 130000) hecsRate = 0.08;
+                if (grossIncome > 150000) hecsRate = 0.10;
+                
+                hecsRepayment = grossIncome * hecsRate;
+            }
+
+            return {
+                incomeTax: Math.round(incomeTax),
+                medicareLevy: Math.round(medicareLevy),
+                hecsRepayment: Math.round(hecsRepayment)
+            };
+        }
+
+        function submitContact() {
+            // Get the form element
+            var form = document.getElementById('contactForm');
+            
+            // Check if the form is valid
+            if (!form.checkValidity()) {
+                // Trigger HTML5 validation display
+                form.reportValidity();
+                return;
+            }
+            
+            var contactData = $('#contactForm').serialize();
+            
+            $('#step2 button').prop('disabled', true).text('Submitting...');
+            
+            $.ajax({
+                url: 'https://hook.us1.make.com/p8vg8uwo4vga9xybg610czcmqc3c9ceq',
+                type: 'POST',
+                data: contactData,
+                success: function(response) {
+                    console.log('Contact details submitted successfully');
+                    calculateGrossUp();
+                },
+                error: function() {
+                    console.error('Error submitting contact details');
+                    calculateGrossUp();
+                }
+            });
+        }
+
+        // Helper function to safely format currency values
+        function formatCurrency(value) {
+            if (isNaN(value) || value === null || value === undefined) {
+                return '$0';
+            }
+            return '$' + Math.round(value).toLocaleString();
+        }
+
+        // Helper function to safely format percentage values
+        function formatPercentage(value) {
+            if (isNaN(value) || value === null || value === undefined) {
+                return '0.0%';
+            }
+            return value.toFixed(1) + '%';
+        }
+
+        // Helper function to safely format ratio values
+        function formatRatio(value) {
+            if (isNaN(value) || value === null || value === undefined) {
+                return '1.00x';
+            }
+            return value.toFixed(2) + 'x';
+        }
+
+        function showResults() {
+            if (grossUpData && !isNaN(grossUpData.grossIncome) && !isNaN(grossUpData.netIncome)) {
+                // Add success animation
+                document.querySelector('.result-card').classList.add('success-animation');
+                
+                // Update summary results with animation delay using safe formatting
+                setTimeout(() => {
+                    document.getElementById('grossIncomeResult').textContent = formatCurrency(grossUpData.grossIncome);
+                }, 200);
+                setTimeout(() => {
+                    document.getElementById('netIncomeResult').textContent = formatCurrency(grossUpData.netIncome);
+                }, 400);
+                setTimeout(() => {
+                    document.getElementById('totalTaxResult').textContent = formatCurrency(grossUpData.totalTax);
+                }, 600);
+                setTimeout(() => {
+                    document.getElementById('effectiveTaxRateResult').textContent = formatPercentage(grossUpData.effectiveTaxRate);
+                }, 800);
+
+                // Create income breakdown cards
+                const incomeChartHtml = `
+                    <div class="chart-card">
+                        <h4>Gross Income</h4>
+                        <p><strong>Annual:</strong> ${formatCurrency(grossUpData.grossIncome)}</p>
+                        <p><strong>Monthly:</strong> ${formatCurrency(grossUpData.grossIncome / 12)}</p>
+                        <p><strong>Frequency:</strong> ${grossUpData.frequency}</p>
+                        <p><strong>Status:</strong> ${grossUpData.residencyStatus}</p>
+                    </div>
+                    <div class="chart-card highlight">
+                        <h4>Tax Components</h4>
+                        <p><strong>Income Tax:</strong> ${formatCurrency(grossUpData.taxBreakdown?.incomeTax || 0)}</p>
+                        <p><strong>Medicare Levy:</strong> ${formatCurrency(grossUpData.taxBreakdown?.medicareLevy || 0)}</p>
+                        <p><strong>HELP/HECS:</strong> ${formatCurrency(grossUpData.taxBreakdown?.hecsRepayment || 0)}</p>
+                        <p><strong>Effective Rate:</strong> ${formatPercentage(grossUpData.effectiveTaxRate)}</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Net Income</h4>
+                        <p><strong>Annual:</strong> ${formatCurrency(grossUpData.netIncome)}</p>
+                        <p><strong>Monthly:</strong> ${formatCurrency(grossUpData.netIncome / 12)}</p>
+                        <p><strong>Take-home:</strong> ${formatPercentage(100 - grossUpData.effectiveTaxRate)}</p>
+                        <p><strong>Tax Year:</strong> ${grossUpData.taxYear}</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Income Analysis</h4>
+                        <p><strong>Gross-up Ratio:</strong> ${formatRatio(grossUpData.grossIncome / grossUpData.netIncome)}</p>
+                        <p><strong>Tax Burden:</strong> ${formatCurrency(grossUpData.totalTax)}</p>
+                        <p><strong>Monthly Tax:</strong> ${formatCurrency(grossUpData.totalTax / 12)}</p>
+                        <p><strong>Suitable for:</strong> Loan applications</p>
+                    </div>
                 `;
-                document.getElementById('taxBreakdown').innerHTML = breakdown;
+                document.getElementById('incomeChart').innerHTML = incomeChartHtml;
+
+                // Update breakdown table with safe formatting
+                document.getElementById('grossIncomeBreakdown').textContent = formatCurrency(grossUpData.grossIncome);
+                document.getElementById('grossIncomeMonthly').textContent = formatCurrency(grossUpData.grossIncome / 12);
+                document.getElementById('incomeTaxBreakdown').textContent = formatCurrency(grossUpData.taxBreakdown?.incomeTax || 0);
+                document.getElementById('incomeTaxMonthly').textContent = formatCurrency((grossUpData.taxBreakdown?.incomeTax || 0) / 12);
+                document.getElementById('medicareLevyBreakdown').textContent = formatCurrency(grossUpData.taxBreakdown?.medicareLevy || 0);
+                document.getElementById('medicareLevyMonthly').textContent = formatCurrency((grossUpData.taxBreakdown?.medicareLevy || 0) / 12);
+                document.getElementById('hecsRepaymentBreakdown').textContent = formatCurrency(grossUpData.taxBreakdown?.hecsRepayment || 0);
+                document.getElementById('hecsRepaymentMonthly').textContent = formatCurrency((grossUpData.taxBreakdown?.hecsRepayment || 0) / 12);
+                document.getElementById('netIncomeBreakdown').textContent = formatCurrency(grossUpData.netIncome);
+                document.getElementById('netIncomeMonthly').textContent = formatCurrency(grossUpData.netIncome / 12);
+
+                // Update insights with safe formatting
+                document.getElementById('grossAnnualInsight').textContent = formatCurrency(grossUpData.grossIncome);
+                document.getElementById('taxRateInsight').textContent = formatPercentage(grossUpData.effectiveTaxRate);
+                document.getElementById('monthlyGrossInsight').textContent = formatCurrency(grossUpData.grossIncome / 12);
+                document.getElementById('totalTaxInsight').textContent = formatCurrency(grossUpData.totalTax);
+            } else {
+                // Handle case where calculation failed or data is invalid
+                alert('Calculation error: Please check your input values and try again.');
+                prevStep(1); // Go back to step 1 to re-enter data
             }
         }
 
-        // Submit personal details to webhook
-        function submitPersonalDetails() {
-            const personalData = $('#personalForm').serialize();
-            
-            $.ajax({
-                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
-                type: 'POST',
-                data: personalData,
-                success: function(response) {
-                    console.log('Personal details submitted successfully');
-                },
-                error: function() {
-                    console.error('Error submitting personal details');
-                }
-            });
-        }
-
-        // Initialize form
         $(document).ready(function () {
-            // Set initial progress
             updateProgress(1);
 
-            // Submit personal details when moving to results
-            $('.btn-next').click(function() {
-                if ($('#step3').hasClass('active')) {
-                    submitPersonalDetails();
-                }
-            });
+            // Add input formatting for currency fields
+            $('input[name="netIncome"]')
+                .on('blur', function () {
+                    this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                });
         });
     </script>
 </body>
 
-</html> 
+</html>
+
+
+

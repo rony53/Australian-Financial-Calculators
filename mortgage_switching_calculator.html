@@ -1,256 +1,1095 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mortgage Switching Calculator - Australia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: #333; line-height: 1.6; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; }
-        header { background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%); color: white; text-align: center; padding: 25px 20px; }
-        header h1 { font-weight: 600; margin-bottom: 10px; font-size: 1.8rem; }
-        header p { opacity: 0.9; font-weight: 300; }
-        .progress-bar { display: flex; justify-content: space-between; padding: 25px 40px; position: relative; }
-        .progress-line { position: absolute; top: 50%; left: 40px; right: 40px; height: 4px; background: #e0e0e0; transform: translateY(-50%); z-index: 1; }
-        .progress-line::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 25%; background: #27ae60; z-index: 2; }
-        .step { width: 40px; height: 40px; border-radius: 50%; background: white; border: 3px solid #e0e0e0; display: flex; align-items: center; justify-content: center; color: #777; font-weight: 600; position: relative; z-index: 3; }
-        .step.active { border-color: #27ae60; color: #27ae60; background: #e8f5e9; }
-        .step.completed { background: #27ae60; color: white; border-color: #27ae60; }
-        .form-container { padding: 30px; }
-        .form-step { display: none; animation: fadeIn 0.5s ease; }
-        .form-step.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .step-title { text-align: center; margin-bottom: 30px; color: #2c3e50; font-weight: 600; font-size: 1.4rem; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50; }
-        input, select, textarea { width: 100%; padding: 14px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; transition: all 0.3s; }
-        input:focus, select:focus, textarea:focus { border-color: #27ae60; outline: none; box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.2); }
-        .btn-group { display: flex; justify-content: space-between; margin-top: 30px; }
-        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
-        .btn-prev { background: #f1f1f1; color: #333; }
-        .btn-prev:hover { background: #e0e0e0; }
-        .btn-next, .btn-submit { background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%); color: white; }
-        .btn-next:hover, .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .result-card { background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%); color: white; border-radius: 10px; padding: 25px; margin-top: 20px; }
-        .result-card h3 { margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
-        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
-        .result-item { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-radius: 8px; padding: 15px; text-align: center; }
-        .result-value { font-size: 1.8rem; font-weight: 700; margin: 10px 0; color: #fff; }
-        .result-label { font-size: 0.9rem; opacity: 0.9; }
-        .info-box { background: #e8f5e9; border-left: 4px solid #27ae60; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
-        .info-box h4 { color: #27ae60; margin-bottom: 10px; }
-        .comparison-table { background: #f8f9fa; border-radius: 8px; padding: 20px; margin: 20px 0; }
-        .comparison-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0; }
-        .comparison-row:last-child { border-bottom: none; }
-        .comparison-label { font-weight: 600; color: #27ae60; }
-        .comparison-value { color: #666; font-size: 0.9rem; }
-        .savings-highlight { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; font-weight: 600; }
-        @media (max-width: 600px) { .progress-bar { padding: 25px 20px; } .progress-line { left: 20px; right: 20px; } .form-container { padding: 20px; } .btn-group { flex-direction: column; gap: 10px; } .btn { width: 100%; } .result-grid { grid-template-columns: 1fr; } }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .mortgage-switching-body {
+            background: white;
+            color: #1a202c;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .mortgage-switching-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .mortgage-switching-header {
+            background: #091427;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mortgage-switching-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .mortgage-switching-header h1 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mortgage-switching-header p {
+            opacity: 0.95;
+            font-weight: 400;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px 50px;
+            position: relative;
+            background: #f8fafc;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e2e8f0;
+            transform: translateY(-50%);
+            z-index: 1;
+            border-radius: 2px;
+            --progress-width: 0%;
+            overflow: hidden;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: #091427;
+            border-radius: 2px;
+            z-index: 2;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(9, 20, 39, 0.3);
+        }
+
+        /* Add a subtle glow effect to the progress line */
+        .progress-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: rgba(9, 20, 39, 0.3);
+            border-radius: 2px;
+            z-index: 1;
+            filter: blur(2px);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #091427;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        .step.active {
+            border-color: #091427;
+            color: #091427;
+            background: #f0f4ff;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+        }
+
+        .step.completed {
+            background: #091427;
+            color: white;
+            border-color: #091427;
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+            transform: scale(1.05);
+        }
+
+        .step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .step-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #091427;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 18px;
+        }
+
+        .mortgage-switching-input,
+        .mortgage-switching-select,
+        .mortgage-switching-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .mortgage-switching-input:focus,
+        .mortgage-switching-select:focus,
+        .mortgage-switching-textarea:focus {
+            border-color: #091427;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-prev {
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-prev:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-next,
+        .btn-submit {
+            background: #091427;
+            color: white;
+        }
+
+        .btn-next:hover,
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.2);
+        }
+
+        /* Results Page Styles */
+        .result-card {
+            background: #091427;
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(9, 20, 39, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .result-card h3 {
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-label {
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            margin: 40px 0 25px;
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 30px;
+            background: #091427;
+            border-radius: 3px;
+        }
+
+        .growth-breakdown {
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .breakdown-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 18px;
+        }
+
+        .breakdown-table th {
+            background: #091427;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .breakdown-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .breakdown-table tr:hover {
+            background: #f0f4ff;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .breakdown-table tr:last-child {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            font-weight: 700;
+        }
+
+        .breakdown-table tr:last-child:hover {
+            background: linear-gradient(135deg, #B8833A, #A67530);
+        }
+
+        .growth-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .chart-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #091427;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #091427;
+        }
+
+        .chart-card h4 {
+            color: #091427;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .chart-card p {
+            margin: 12px 0;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 18px;
+        }
+
+        .chart-card p strong {
+            color: #2d3748;
+        }
+
+        .chart-card.highlight {
+            border-color: #D69B43;
+            background: linear-gradient(135deg, #fdf8f0 0%, #fcf5ec 100%);
+            transform: scale(1.02);
+        }
+
+        .chart-card.highlight::before {
+            background: linear-gradient(90deg, #D69B43, #B8833A);
+        }
+
+        .chart-card.highlight h4 {
+            color: #D69B43;
+        }
+
+        .growth-insights {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border-left: 6px solid #091427;
+            box-shadow: 0 10px 30px rgba(9, 20, 39, 0.1);
+        }
+
+        .growth-insights h4 {
+            margin-bottom: 20px;
+            color: #091427;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .growth-insights ul {
+            padding-left: 25px;
+        }
+
+        .growth-insights li {
+            margin: 15px 0;
+            color: #4a5568;
+            font-weight: 500;
+            line-height: 1.7;
+            font-size: 18px;
+        }
+
+        .growth-insights strong {
+            color: #2d3748;
+        }
+
+        .cta-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-section h3 {
+            margin-bottom: 20px;
+            color: #1a202c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(214, 155, 67, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #091427;
+            font-weight: bold;
+        }
+        
+        small {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .mortgage-switching-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .mortgage-switching-header {
+                padding: 30px 20px;
+            }
+
+            .mortgage-switching-header h1 {
+                font-size: 2rem;
+            }
+
+            .progress-bar {
+                padding: 25px 30px;
+            }
+
+            .progress-line {
+                left: 30px;
+                right: 30px;
+            }
+
+            .form-container {
+                padding: 25px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .growth-chart {
+                grid-template-columns: 1fr;
+            }
+
+            .breakdown-table {
+                font-size: 0.9rem;
+            }
+
+            .breakdown-table th,
+            .breakdown-table td {
+                padding: 15px 12px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+
+            .growth-breakdown {
+                padding: 20px;
+            }
+
+            .cta-section {
+                padding: 25px 20px;
+            }
+        }
+
+        /* Additional Enhancements */
+        .result-item {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .result-item:hover::before {
+            left: 100%;
+        }
+
+        .chart-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.05) 0%, transparent 70%);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover::after {
+            transform: scale(1.2);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Animation */
+        .success-animation {
+            animation: successPulse 0.6s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Enhanced Focus States */
+        .form-group input:focus,
+        .form-group select:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.15);
+        }
+
+        /* Smooth Transitions */
+        .result-card,
+        .chart-card,
+        .growth-breakdown,
+        .growth-insights,
+        .cta-section {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Enhanced Button States */
+        .btn:active {
+            transform: translateY(0);
+            transition: transform 0.1s ease;
+        }
+
+        .cta-btn:active {
+            transform: translateY(-1px);
+            transition: transform 0.1s ease;
+        }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>Mortgage Switching Calculator - Australia</h1>
-            <p>Calculate the costs and benefits of switching your mortgage to a new lender</p>
+
+<body class="mortgage-switching-body">
+    <div class="mortgage-switching-container">
+        <header class="mortgage-switching-header">
+            <h1>Mortgage Switching Calculator</h1>
+            <p>Compare your current mortgage with potential new loan options*</p>
         </header>
 
         <div class="progress-bar">
             <div class="progress-line"></div>
-            <div class="step active">1</div>
-            <div class="step">2</div>
-            <div class="step">3</div>
-            <div class="step">4</div>
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
         </div>
 
-        <!-- Step 1: Current Mortgage Details -->
+        <!-- Step 1: Investment Details -->
         <div class="form-container">
             <div class="form-step active" id="step1">
                 <h2 class="step-title">Current Mortgage Details</h2>
-                <div class="info-box">
-                    <h4>What is Mortgage Switching?</h4>
-                    <p>Mortgage switching involves refinancing your home loan with a new lender to get better rates, features, or terms. This calculator helps you determine if switching is financially beneficial.</p>
-                </div>
-                <form id="currentMortgageForm">
+                <form id="mortgageForm">
                     <div class="form-group">
-                        <label>Current Loan Balance:</label>
-                        <input type="number" name="currentBalance" placeholder="Enter current loan balance" step="0.01" required>
+                        <label>💰 Current Loan Balance:</label>
+                        <input type="text" name="currentBalance" placeholder="$400,000" required>
+                        <small>Outstanding balance on your current mortgage</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Current Interest Rate (%):</label>
-                        <input type="number" name="currentRate" placeholder="Enter current interest rate" step="0.01" required>
+                        <label>📊 Current Interest Rate (% p.a.):</label>
+                        <input type="number" name="currentRate" placeholder="6.5" step="0.01" required>
+                        <small>Your current mortgage interest rate</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Remaining Loan Term (Years):</label>
-                        <input type="number" name="remainingTerm" placeholder="Enter remaining term" step="0.1" required>
+                        <label>🔄 New Interest Rate (%):</label>
+                        <input type="number" name="interestRate" placeholder="7.5" step="0.1" required>
+                        <small>Expected annual return on your investment</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Current Monthly Repayment:</label>
-                        <input type="number" name="currentRepayment" placeholder="Enter current monthly payment" step="0.01" required>
+                        <label>⏰ Remaining Loan Term (years):</label>
+                        <input type="number" name="investmentPeriod" placeholder="20" min="1" max="50" required>
+                        <small>How long you plan to invest</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Current Lender:</label>
-                        <select name="currentLender" required>
-                            <option value="">Select current lender</option>
-                            <option value="cba">Commonwealth Bank</option>
-                            <option value="westpac">Westpac</option>
-                            <option value="nab">NAB</option>
-                            <option value="anz">ANZ</option>
-                            <option value="other">Other</option>
+                        <label>💳 Monthly Payment:</label>
+                        <select name="compoundFrequency" required>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="annually">Annually</option>
+                            <option value="daily">Daily</option>
+                        </select>
+                        <small>How often interest is compounded</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🏠 Loan Type:</label>
+                        <select name="investmentType" required>
+                            <option value="savings" selected>Savings Account</option>
+                            <option value="term-deposit">Term Deposit</option>
+                            <option value="shares">Shares/Stocks</option>
+                            <option value="managed-fund">Managed Fund</option>
+                            <option value="superannuation">Superannuation</option>
                         </select>
                     </div>
+
                     <div class="btn-group">
                         <div></div>
-                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                        <button type="button" class="btn btn-next" onclick="calculateCompoundInterest()">Calculate Growth</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Step 2: New Mortgage Details -->
+            <!-- Step 2: Contact Details -->
             <div class="form-step" id="step2">
-                <h2 class="step-title">New Mortgage Details</h2>
-                <div class="info-box">
-                    <h4>New Lender Considerations</h4>
-                    <p>Compare the new mortgage terms with your current loan. Consider interest rates, fees, features, and any cashback offers when evaluating the switch.</p>
+                <h2 class="step-title">Get Your Investment Analysis</h2>
+                <div class="success-message">
+                    ? Your compound interest calculation has been completed successfully!
                 </div>
-                <form id="newMortgageForm">
+                <p style="text-align: center; margin-bottom: 30px;">
+                    Before you can access your report, please provide us with your details
+                </p>
+                <form id="contactForm">
                     <div class="form-group">
-                        <label>New Interest Rate (%):</label>
-                        <input type="number" name="newRate" placeholder="Enter new interest rate" step="0.01" required>
-                    </div>
-                    <div class="form-group">
-                        <label>New Loan Term (Years):</label>
-                        <input type="number" name="newTerm" placeholder="Enter new loan term" step="0.1" required>
-                    </div>
-                    <div class="form-group">
-                        <label>New Lender:</label>
-                        <select name="newLender" required>
-                            <option value="">Select new lender</option>
-                            <option value="cba">Commonwealth Bank</option>
-                            <option value="westpac">Westpac</option>
-                            <option value="nab">NAB</option>
-                            <option value="anz">ANZ</option>
-                            <option value="ing">ING Direct</option>
-                            <option value="ubank">Ubank</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Cashback Offer:</label>
-                        <input type="number" name="cashbackOffer" placeholder="0" step="0.01" value="0">
-                    </div>
-                    <div class="form-group">
-                        <label>New Loan Features:</label>
-                        <select name="newFeatures" multiple>
-                            <option value="offset">Offset Account</option>
-                            <option value="redraw">Redraw Facility</option>
-                            <option value="fixed">Fixed Rate Option</option>
-                            <option value="split">Split Loan Option</option>
-                        </select>
-                    </div>
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
-                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
-                    </div>
-                </form>
-            </div>
-
-            <!-- Step 3: Personal Information -->
-            <div class="form-step" id="step3">
-                <h2 class="step-title">Personal Information</h2>
-                <div class="info-box">
-                    <h4>Why We Need Your Details</h4>
-                    <p>Your contact information helps us provide personalized switching recommendations and follow up with detailed analysis of your mortgage switch options.</p>
-                </div>
-                <form id="personalForm">
-                    <div class="form-group">
-                        <label>First Name:</label>
+                        <label class="required-field">First Name:</label>
                         <input type="text" name="firstName" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label>Last Name:</label>
+                        <label class="required-field">Last Name:</label>
                         <input type="text" name="lastName" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label>Phone Number:</label>
-                        <input type="tel" name="phone" required>
+                        <label class="required-field">Phone Number:</label>
+                        <input type="tel" name="phone" required 
+                               pattern="^(\+61|0)[2-9]\d{8}$|^(\+61|0)4\d{8}$" 
+                               placeholder="e.g., 0412 345 678 or +61 412 345 678"
+                               title="Please enter a valid Australian phone number (mobile: 04xx xxx xxx or landline: 0x xxxx xxxx)"
+                               id="phoneInput">
+                        <small id="phoneError" class="error-message" style="color: #e53e3e; display: none;">Please enter a valid Australian phone number</small>
                     </div>
+                    
                     <div class="form-group">
-                        <label>Email Address:</label>
+                        <label class="required-field">Email Address:</label>
                         <input type="email" name="email" required>
                     </div>
+
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="communicationsConsent2" name="communicationsConsent" required>
+                            <label for="communicationsConsent2" class="required-field">I agree to receive other communications from Liviti Property, and agree to their <a href="https://liviti.com.au/privacy-policy/" target="_blank" style="color: #091427; text-decoration: underline;">privacy policy</a> and <a href="https://liviti.com.au/terms-conditions/" target="_blank" style="color: #091427; text-decoration: underline;">terms and conditions</a></label>
+                        </div>
+                    </div>
+
                     <div class="btn-group">
-                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
-                        <button type="button" class="btn btn-next" onclick="calculateMortgageSwitch()">Calculate</button>
+                        <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
+                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Analysis</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Step 4: Results -->
-            <div class="form-step" id="step4">
-                <h2 class="step-title">Your Mortgage Switching Analysis</h2>
+            <!-- Step 3: Results -->
+            <div class="form-step" id="step3">
+                <h2 class="step-title">Your Compound Interest Analysis</h2>
+
+                <!-- Success Celebration -->
+                <div class="success-message">
+                    Congratulations! Your investment journey has been calculated successfully
+                </div>
+
+                <!-- Main Results Card -->
                 <div class="result-card">
-                    <h3>Switching Summary</h3>
+                    <h3>Investment Summary</h3>
                     <div class="result-grid">
                         <div class="result-item">
-                            <div class="result-label">Monthly Savings</div>
-                            <div class="result-value" id="monthlySavings">$0</div>
+                            <div class="result-label">Total Invested</div>
+                            <div class="result-value" id="totalInvestedResult">$0</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Annual Savings</div>
-                            <div class="result-value" id="annualSavings">$0</div>
+                            <div class="result-label">Interest Earned</div>
+                            <div class="result-value" id="interestEarnedResult">$0</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Break-even Time</div>
-                            <div class="result-value" id="breakEvenTime">0 months</div>
+                            <div class="result-label">Final Balance</div>
+                            <div class="result-value" id="finalBalanceResult">$0</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Total Savings (5 years)</div>
-                            <div class="result-value" id="totalSavings">$0</div>
+                            <div class="result-label">Growth Rate</div>
+                            <div class="result-value" id="growthRateResult">0%</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="comparison-table">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Current vs New Mortgage Comparison</h3>
-                    <div id="mortgageComparison"></div>
+                <div class="growth-chart" id="growthChart">
+                    <!-- Growth comparison cards will be populated here -->
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Switching Recommendations</h3>
-                    <div id="recommendations"></div>
+                <!-- Investment Breakdown Table -->
+                <div class="growth-breakdown">
+                    <h3 class="section-title">Investment Breakdown</h3>
+                    <table class="breakdown-table">
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Amount</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Initial Investment</td>
+                                <td id="initialInvestmentBreakdown">$10,000</td>
+                                <td>Starting amount invested</td>
+                            </tr>
+                            <tr>
+                                <td>Total Contributions</td>
+                                <td id="totalContributionsBreakdown">$0</td>
+                                <td>Sum of all monthly contributions</td>
+                            </tr>
+                            <tr>
+                                <td>Interest Earned</td>
+                                <td id="interestEarnedBreakdown">$0</td>
+                                <td>Total interest earned over time</td>
+                            </tr>
+                            <tr>
+                                <td>Compound Effect</td>
+                                <td id="compoundEffectBreakdown">$0</td>
+                                <td>Additional growth from compounding</td>
+                            </tr>
+                            <tr>
+                                <td>Effective Annual Rate</td>
+                                <td id="effectiveRateBreakdown">0%</td>
+                                <td>Actual annual return including compounding</td>
+                            </tr>
+                            <tr>
+                                <td>Final Balance</td>
+                                <td id="finalBalanceBreakdown">$0</td>
+                                <td>Total value at end of investment period</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #27ae60;">Australian Mortgage Switching Tips</h3>
+                <div class="growth-insights">
+                    <h4 style="margin-bottom: 10px; color: #D69B43;">Key Insights</h4>
                     <ul style="padding-left: 20px;">
-                        <li>Compare rates from multiple lenders before switching</li>
-                        <li>Consider all fees including application, valuation, and legal costs</li>
-                        <li>Check for early exit fees on your current loan</li>
-                        <li>Ensure the new loan features meet your needs</li>
-                        <li>Factor in cashback offers and promotional rates</li>
+                        <li>Your investment will grow to <strong id="finalBalanceInsight">$0</strong> over <strong id="periodInsight">20</strong> years</li>
+                        <li>You'll contribute <strong id="totalContributionsInsight">$0</strong> in total</li>
+                        <li>Interest earned will be <strong id="interestEarnedInsight">$0</strong></li>
+                        <li>Compound effect adds <strong id="compoundEffectInsight">$0</strong> to your wealth</li>
+                        <li>Your money will multiply by <strong id="multiplierInsight">0</strong>x through compound interest</li>
                     </ul>
                 </div>
 
-                <div class="btn-group" style="margin-top: 30px;">
-                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
-                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">Start Over</button>
+                <!-- Call to Action Section -->
+                <div class="cta-section">
+                    <h3>Need Help with Your Financial Journey?</h3>
+                    <p>
+                        Our expert brokers can help you navigate home loans, investment strategies, and financial planning. 
+                        Get personalized advice tailored to your Australian financial situation.
+                    </p>
+                    <div class="cta-buttons">
+                        <button type="button" class="cta-btn">
+                            I need help with Finance
+                        </button>
+                       <a href="https://liviti.com.au/book-a-call/" target="_blank"> <button type="button" class="cta-btn">
+                            Investment Planning
+                        </button></a>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="btn-group" style="margin-top: 40px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                        ? Go Back
+                    </button>
+                    <button type="button" class="btn" style="background: #091427; color: white;"
+                        onclick="location.reload()">
+                        Start Over
+                    </button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        let switchData = null;
+        let investmentData = null;
 
         function nextStep(step) {
             $('#step' + (step - 1)).removeClass('active');
             $('#step' + step).addClass('active');
             updateProgress(step);
+
+            if (step === 3) {
+                showResults();
+            }
         }
 
         function prevStep(step) {
@@ -261,199 +1100,220 @@
 
         function updateProgress(currentStep) {
             $('.step').removeClass('active completed');
+            
+            // Mark previous steps as completed
             for (let i = 1; i < currentStep; i++) {
                 $('.step').eq(i - 1).addClass('completed');
             }
+            
+            // Mark current step as active
             $('.step').eq(currentStep - 1).addClass('active');
-            const progressWidth = (currentStep - 1) * 25;
-            $('.progress-line::before').css('width', progressWidth + '%');
+            
+            // Update progress line width based on current step
+            let progressWidth = 0;
+            if (currentStep === 1) progressWidth = 0;
+            else if (currentStep === 2) progressWidth = 50;
+            else if (currentStep === 3) progressWidth = 100;
+            
+            $('.progress-line').css('--progress-width', progressWidth + '%');
         }
 
-        function calculateMortgageSwitch() {
-            const currentBalance = parseFloat($('input[name="currentBalance"]').val()) || 0;
-            const currentRate = parseFloat($('input[name="currentRate"]').val()) || 0;
-            const remainingTerm = parseFloat($('input[name="remainingTerm"]').val()) || 0;
-            const currentRepayment = parseFloat($('input[name="currentRepayment"]').val()) || 0;
-            const newRate = parseFloat($('input[name="newRate"]').val()) || 0;
-            const newTerm = parseFloat($('input[name="newTerm"]').val()) || 0;
-            const cashbackOffer = parseFloat($('input[name="cashbackOffer"]').val()) || 0;
-
-            // Calculate new monthly repayment
-            const monthlyRate = newRate / 100 / 12;
-            const totalMonths = newTerm * 12;
-            let newRepayment = 0;
-            
-            if (monthlyRate > 0) {
-                newRepayment = (currentBalance * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
-                              (Math.pow(1 + monthlyRate, totalMonths) - 1);
-            } else {
-                newRepayment = currentBalance / totalMonths;
+        function calculateCompoundInterest() {
+            // Validate form first
+            var form = document.getElementById('investmentForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
             }
 
-            // Calculate savings
-            const monthlySavings = currentRepayment - newRepayment;
-            const annualSavings = monthlySavings * 12;
+            const formData = $('#investmentForm').serializeArray();
+            const data = {};
+            
+            $.each(formData, function(i, field) {
+                data[field.name] = field.value;
+            });
 
-            // Estimate switching costs (typical Australian costs)
-            const switchingCosts = 1500; // Application, valuation, legal fees
-            const breakEvenMonths = switchingCosts / monthlySavings;
+            // Parse numeric values
+            const initialInvestment = parseFloat(data.initialInvestment.replace(/[^0-9.-]+/g, ''));
+            const monthlyContribution = parseFloat(data.monthlyContribution.replace(/[^0-9.-]+/g, ''));
+            const annualRate = parseFloat(data.interestRate);
+            const years = parseInt(data.investmentPeriod);
+            const compoundFrequency = data.compoundFrequency;
 
-            // Calculate total savings over 5 years
-            const totalSavings = (annualSavings * 5) - switchingCosts + cashbackOffer;
+            // Calculate compound frequency
+            let compoundsPerYear = 12; // monthly
+            if (compoundFrequency === 'quarterly') compoundsPerYear = 4;
+            else if (compoundFrequency === 'annually') compoundsPerYear = 1;
+            else if (compoundFrequency === 'daily') compoundsPerYear = 365;
 
-            switchData = {
-                currentBalance, currentRate, remainingTerm, currentRepayment,
-                newRate, newTerm, cashbackOffer, newRepayment,
-                monthlySavings, annualSavings, switchingCosts, breakEvenMonths, totalSavings
+            // Calculate monthly rate
+            const monthlyRate = annualRate / 100 / 12;
+            const totalMonths = years * 12;
+
+            // Calculate compound interest with regular contributions
+            let balance = initialInvestment;
+            let totalContributions = initialInvestment;
+            let totalInterest = 0;
+
+            for (let month = 1; month <= totalMonths; month++) {
+                // Add monthly contribution
+                balance += monthlyContribution;
+                totalContributions += monthlyContribution;
+                
+                // Apply compound interest
+                const monthlyInterest = balance * monthlyRate;
+                balance += monthlyInterest;
+                totalInterest += monthlyInterest;
+            }
+
+            // Calculate effective annual rate
+            const effectiveAnnualRate = (Math.pow(1 + monthlyRate, 12) - 1) * 100;
+
+            // Calculate compound effect (interest on interest)
+            const simpleInterest = (initialInvestment * annualRate / 100 * years) + 
+                                 (monthlyContribution * annualRate / 100 * years * (years + 1) / 2);
+            const compoundEffect = totalInterest - simpleInterest;
+
+            // Calculate growth rate
+            const growthRate = ((balance - totalContributions) / totalContributions) * 100;
+
+            investmentData = {
+                initialInvestment: initialInvestment,
+                monthlyContribution: monthlyContribution,
+                annualRate: annualRate,
+                years: years,
+                compoundFrequency: compoundFrequency,
+                totalContributions: totalContributions,
+                totalInterest: totalInterest,
+                finalBalance: balance,
+                effectiveAnnualRate: effectiveAnnualRate,
+                compoundEffect: compoundEffect,
+                growthRate: growthRate,
+                investmentType: data.investmentType
             };
 
-            showSwitchResults();
-            nextStep(4);
+            nextStep(2);
         }
 
-        function showSwitchResults() {
-            if (switchData) {
-                document.getElementById('monthlySavings').textContent = '$' + switchData.monthlySavings.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('annualSavings').textContent = '$' + switchData.annualSavings.toLocaleString('en-AU', {maximumFractionDigits: 0});
-                document.getElementById('breakEvenTime').textContent = switchData.breakEvenMonths > 0 ? Math.ceil(switchData.breakEvenMonths) + ' months' : 'N/A';
-                document.getElementById('totalSavings').textContent = '$' + switchData.totalSavings.toLocaleString('en-AU', {maximumFractionDigits: 0});
-
-                showMortgageComparison();
-                showRecommendations();
-            }
-        }
-
-        function showMortgageComparison() {
-            const currentLender = $('select[name="currentLender"]').val();
-            const newLender = $('select[name="newLender"]').val();
-            const newFeatures = $('select[name="newFeatures"]').val() || [];
-
-            let comparisonHTML = '';
+        function submitContact() {
+            // Get the form element
+            var form = document.getElementById('contactForm');
             
-            const comparisons = [
-                { label: 'Monthly Repayment', current: switchData.currentRepayment, new: switchData.newRepayment, format: 'currency' },
-                { label: 'Interest Rate', current: switchData.currentRate, new: switchData.newRate, format: 'percentage' },
-                { label: 'Loan Term', current: switchData.remainingTerm, new: switchData.newTerm, format: 'years' },
-                { label: 'Monthly Savings', current: 0, new: switchData.monthlySavings, format: 'currency' },
-                { label: 'Annual Savings', current: 0, new: switchData.annualSavings, format: 'currency' }
-            ];
-
-            comparisons.forEach(comparison => {
-                let currentValue, newValue;
-                
-                if (comparison.format === 'currency') {
-                    currentValue = '$' + comparison.current.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                    newValue = '$' + comparison.new.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                } else if (comparison.format === 'percentage') {
-                    currentValue = comparison.current.toFixed(2) + '%';
-                    newValue = comparison.new.toFixed(2) + '%';
-                } else if (comparison.format === 'years') {
-                    currentValue = comparison.current.toFixed(1) + ' years';
-                    newValue = comparison.new.toFixed(1) + ' years';
-                }
-
-                const isSavings = comparison.label.includes('Savings');
-                const savingsClass = isSavings && comparison.new > 0 ? 'savings-highlight' : '';
-                
-                comparisonHTML += `
-                    <div class="comparison-row" style="${savingsClass ? 'background: #e8f5e9; border-radius: 8px; padding: 10px;' : ''}">
-                        <div class="comparison-label">${comparison.label}</div>
-                        <div style="display: flex; gap: 20px;">
-                            <div class="comparison-value">Current: ${currentValue}</div>
-                            <div class="comparison-value">New: ${newValue}</div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            // Add switching costs
-            comparisonHTML += `
-                <div class="comparison-row">
-                    <div class="comparison-label">Switching Costs</div>
-                    <div class="comparison-value">$${switchData.switchingCosts.toLocaleString('en-AU')}</div>
-                </div>
-            `;
-
-            if (switchData.cashbackOffer > 0) {
-                comparisonHTML += `
-                    <div class="comparison-row savings-highlight" style="background: #e8f5e9; border-radius: 8px; padding: 10px;">
-                        <div class="comparison-label">Cashback Offer</div>
-                        <div class="comparison-value">$${switchData.cashbackOffer.toLocaleString('en-AU')}</div>
-                    </div>
-                `;
+            // Check if the form is valid
+            if (!form.checkValidity()) {
+                // Trigger HTML5 validation display
+                form.reportValidity();
+                return;
             }
-
-            document.getElementById('mortgageComparison').innerHTML = comparisonHTML;
-        }
-
-        function showRecommendations() {
-            let recommendationsHTML = '';
-
-            if (switchData.monthlySavings > 0) {
-                recommendationsHTML = `
-                    <p><strong>Switching is Beneficial:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>You'll save $${switchData.monthlySavings.toFixed(2)} per month</li>
-                        <li>Annual savings of $${switchData.annualSavings.toFixed(2)}</li>
-                        <li>Break-even in ${Math.ceil(switchData.breakEvenMonths)} months</li>
-                        <li>Total 5-year savings: $${switchData.totalSavings.toFixed(2)}</li>
-                    </ul>
-                `;
-            } else {
-                recommendationsHTML = `
-                    <p><strong>Switching May Not Be Beneficial:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Higher monthly payments with new loan</li>
-                        <li>Consider if new features justify the cost</li>
-                        <li>Review if promotional rates are temporary</li>
-                        <li>Compare with other lenders for better deals</li>
-                    </ul>
-                `;
-            }
-
-            if (switchData.cashbackOffer > 0) {
-                recommendationsHTML += `
-                    <p style="margin-top: 15px;"><strong>Cashback Benefits:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Immediate cash benefit of $${switchData.cashbackOffer.toFixed(2)}</li>
-                        <li>Reduces effective switching costs</li>
-                        <li>Can be used for other expenses or savings</li>
-                    </ul>
-                `;
-            }
-
-            const newFeatures = $('select[name="newFeatures"]').val() || [];
-            if (newFeatures.length > 0) {
-                recommendationsHTML += `
-                    <p style="margin-top: 15px;"><strong>New Loan Features:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        ${newFeatures.map(feature => `<li>${feature.charAt(0).toUpperCase() + feature.slice(1)}</li>`).join('')}
-                    </ul>
-                `;
-            }
-
-            document.getElementById('recommendations').innerHTML = recommendationsHTML;
-        }
-
-        function submitPersonalDetails() {
-            const personalData = $('#personalForm').serialize();
+            
+            var contactData = $('#contactForm').serialize();
+            
+            $('#step2 button').prop('disabled', true).text('Submitting...');
+            
             $.ajax({
-                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                url: 'https://hook.us1.make.com/p8vg8uwo4vga9xybg610czcmqc3c9ceq',
                 type: 'POST',
-                data: personalData,
-                success: function(response) { console.log('Personal details submitted successfully'); },
-                error: function() { console.error('Error submitting personal details'); }
+                data: contactData,
+                success: function(response) {
+                    console.log('Contact details submitted successfully');
+                    nextStep(3);
+                },
+                error: function() {
+                    console.error('Error submitting contact details');
+                    nextStep(3);
+                }
             });
+        }
+
+        function showResults() {
+            if (investmentData) {
+                // Add success animation
+                document.querySelector('.result-card').classList.add('success-animation');
+                
+                // Update summary results with animation delay
+                setTimeout(() => {
+                    document.getElementById('totalInvestedResult').textContent = '$' + Math.round(investmentData.totalContributions).toLocaleString();
+                }, 200);
+                setTimeout(() => {
+                    document.getElementById('interestEarnedResult').textContent = '$' + Math.round(investmentData.totalInterest).toLocaleString();
+                }, 400);
+                setTimeout(() => {
+                    document.getElementById('finalBalanceResult').textContent = '$' + Math.round(investmentData.finalBalance).toLocaleString();
+                }, 600);
+                setTimeout(() => {
+                    document.getElementById('growthRateResult').textContent = investmentData.growthRate.toFixed(1) + '%';
+                }, 800);
+
+                // Create growth comparison cards
+                const growthChartHtml = `
+                    <div class="chart-card">
+                        <h4>Your Investment</h4>
+                        <p><strong>Initial:</strong> $${investmentData.initialInvestment.toLocaleString()}</p>
+                        <p><strong>Monthly:</strong> $${investmentData.monthlyContribution.toLocaleString()}</p>
+                        <p><strong>Final:</strong> $${Math.round(investmentData.finalBalance).toLocaleString()}</p>
+                        <p><strong>Growth:</strong> ${investmentData.growthRate.toFixed(1)}%</p>
+                    </div>
+                    <div class="chart-card highlight">
+                        <h4>Compound Effect</h4>
+                        <p><strong>Total Interest:</strong> $${Math.round(investmentData.totalInterest).toLocaleString()}</p>
+                        <p><strong>Compound Bonus:</strong> $${Math.round(investmentData.compoundEffect).toLocaleString()}</p>
+                        <p><strong>Effective Rate:</strong> ${investmentData.effectiveAnnualRate.toFixed(2)}%</p>
+                        <p><strong>Years:</strong> ${investmentData.years}</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Simple Interest Comparison</h4>
+                        <p><strong>Simple Interest:</strong> $${Math.round(investmentData.totalInterest - investmentData.compoundEffect).toLocaleString()}</p>
+                        <p><strong>Compound Bonus:</strong> $${Math.round(investmentData.compoundEffect).toLocaleString()}</p>
+                        <p><strong>Difference:</strong> ${((investmentData.compoundEffect / (investmentData.totalInterest - investmentData.compoundEffect)) * 100).toFixed(1)}%</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Investment Breakdown</h4>
+                        <p><strong>Your Contributions:</strong> $${Math.round(investmentData.totalContributions).toLocaleString()}</p>
+                        <p><strong>Interest Earned:</strong> $${Math.round(investmentData.totalInterest).toLocaleString()}</p>
+                        <p><strong>Contribution %:</strong> ${((investmentData.totalContributions / investmentData.finalBalance) * 100).toFixed(1)}%</p>
+                        <p><strong>Interest %:</strong> ${((investmentData.totalInterest / investmentData.finalBalance) * 100).toFixed(1)}%</p>
+                    </div>
+                `;
+                document.getElementById('growthChart').innerHTML = growthChartHtml;
+
+                // Update breakdown table
+                document.getElementById('initialInvestmentBreakdown').textContent = '$' + investmentData.initialInvestment.toLocaleString();
+                document.getElementById('totalContributionsBreakdown').textContent = '$' + Math.round(investmentData.totalContributions).toLocaleString();
+                document.getElementById('interestEarnedBreakdown').textContent = '$' + Math.round(investmentData.totalInterest).toLocaleString();
+                document.getElementById('compoundEffectBreakdown').textContent = '$' + Math.round(investmentData.compoundEffect).toLocaleString();
+                document.getElementById('effectiveRateBreakdown').textContent = investmentData.effectiveAnnualRate.toFixed(2) + '%';
+                document.getElementById('finalBalanceBreakdown').textContent = '$' + Math.round(investmentData.finalBalance).toLocaleString();
+
+                // Update insights
+                document.getElementById('finalBalanceInsight').textContent = '$' + Math.round(investmentData.finalBalance).toLocaleString();
+                document.getElementById('periodInsight').textContent = investmentData.years;
+                document.getElementById('totalContributionsInsight').textContent = '$' + Math.round(investmentData.totalContributions).toLocaleString();
+                document.getElementById('interestEarnedInsight').textContent = '$' + Math.round(investmentData.totalInterest).toLocaleString();
+                document.getElementById('compoundEffectInsight').textContent = '$' + Math.round(investmentData.compoundEffect).toLocaleString();
+                document.getElementById('multiplierInsight').textContent = (investmentData.finalBalance / investmentData.totalContributions).toFixed(1);
+            }
         }
 
         $(document).ready(function () {
             updateProgress(1);
-            $('.btn-next').click(function() {
-                if ($('#step3').hasClass('active')) {
-                    submitPersonalDetails();
-                }
+
+            // Add input formatting for currency fields
+            $('input[name="initialInvestment"], input[name="monthlyContribution"]')
+                .on('blur', function () {
+                    this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
             });
         });
     </script>
 </body>
+
 </html> 
+
+
+
+
+
+
+

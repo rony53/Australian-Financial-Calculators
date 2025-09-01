@@ -4,66 +4,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Savings Calculator - Australia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: #333;
+        .savings-body {
+            background: white;
+            color: #1a202c;
             line-height: 1.6;
             padding: 20px;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 900px;
+        .savings-container {
+            max-width: 1000px;
             margin: 0 auto;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .savings-header {
+            background: #091427;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
             overflow: hidden;
         }
 
-        header {
-            background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
-            color: white;
-            text-align: center;
-            padding: 25px 20px;
+        .savings-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
         }
 
-        header h1 {
-            font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 1.8rem;
+        .savings-header h1 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
         }
 
-        header p {
-            opacity: 0.9;
-            font-weight: 300;
+        .savings-header p {
+            opacity: 0.95;
+            font-weight: 400;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
         }
 
         .progress-bar {
             display: flex;
             justify-content: space-between;
-            padding: 25px 40px;
+            padding: 30px 50px;
             position: relative;
+            background: #f8fafc;
         }
 
         .progress-line {
             position: absolute;
             top: 50%;
-            left: 40px;
-            right: 40px;
-            height: 4px;
-            background: #e0e0e0;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e2e8f0;
             transform: translateY(-50%);
             z-index: 1;
+            border-radius: 2px;
+            --progress-width: 0%;
+            overflow: hidden;
         }
 
         .progress-line::before {
@@ -72,123 +96,201 @@
             left: 0;
             top: 0;
             height: 100%;
-            width: 33%;
-            background: #f39c12;
+            width: var(--progress-width);
+            background: #091427;
+            border-radius: 2px;
             z-index: 2;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(9, 20, 39, 0.3);
+        }
+
+        .progress-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: rgba(9, 20, 39, 0.3);
+            border-radius: 2px;
+            z-index: 1;
+            filter: blur(2px);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .step {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             background: white;
-            border: 3px solid #e0e0e0;
+            border: 3px solid #091427;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #777;
+            color: #64748b;
             font-weight: 600;
             position: relative;
             z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
 
         .step.active {
-            border-color: #f39c12;
-            color: #f39c12;
-            background: #fef9e7;
+            border-color: #091427;
+            color: #091427;
+            background: #f0f4ff;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
         }
 
         .step.completed {
-            background: #27ae60;
+            background: #091427;
             color: white;
-            border-color: #27ae60;
+            border-color: #091427;
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+            transform: scale(1.05);
+        }
+
+        .step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .form-container {
-            padding: 30px;
+            padding: 40px;
         }
 
         .form-step {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeInUp 0.6s ease;
         }
 
         .form-step.active {
             display: block;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .step-title {
             text-align: center;
-            margin-bottom: 30px;
-            color: #2c3e50;
-            font-weight: 600;
-            font-size: 1.4rem;
+            margin-bottom: 40px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .step-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #091427;
+            border-radius: 2px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 18px;
         }
 
-        input, select, textarea {
+        .savings-calculator-input,
+        .savings-calculator-select,
+        .savings-calculator-textarea {
             width: 100%;
-            padding: 14px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-size: 16px;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            background: #f8fafc;
         }
 
-        input:focus, select:focus, textarea:focus {
-            border-color: #f39c12;
+        .savings-calculator-input:focus,
+        .savings-calculator-select:focus,
+        .savings-calculator-textarea:focus {
+            border-color: #091427;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
         }
 
         .btn-group {
             display: flex;
             justify-content: space-between;
-            margin-top: 30px;
+            margin-top: 40px;
+            gap: 20px;
         }
 
         .btn {
-            padding: 12px 25px;
+            padding: 16px 32px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn-prev {
-            background: #f1f1f1;
-            color: #333;
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
         }
 
         .btn-prev:hover {
-            background: #e0e0e0;
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         }
 
-        .btn-next, .btn-submit {
-            background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
+        .btn-next,
+        .btn-submit {
+            background: #091427;
             color: white;
         }
 
-        .btn-next:hover, .btn-submit:hover {
+        .btn-next:hover,
+        .btn-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.3);
         }
 
         .btn:disabled {
@@ -198,370 +300,760 @@
         }
 
         .success-message {
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
             text-align: center;
-            font-weight: 500;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
         }
 
+        /* Results Page Styles */
         .result-card {
-            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            background: #091427;
             color: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 20px;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(9, 20, 39, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
         }
 
         .result-card h3 {
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             text-align: center;
-            font-size: 1.5rem;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
         }
 
         .result-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
         }
 
         .result-item {
             background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 8px;
-            padding: 15px;
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
         }
 
         .result-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin: 10px 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
             color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .result-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            margin: 40px 0 25px;
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 30px;
+            background: #091427;
+            border-radius: 3px;
         }
 
         .savings-breakdown {
-            margin-top: 20px;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         }
 
-        .breakdown-item {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid #e9ecef;
-        }
-
-        .breakdown-item:last-child {
-            border-bottom: none;
-            font-weight: 600;
-            color: #f39c12;
-            font-size: 1.1rem;
-        }
-
-        .progress-chart {
-            margin-top: 20px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-        }
-
-        .progress-bar-savings {
+        .breakdown-table {
             width: 100%;
-            height: 20px;
-            background: #e9ecef;
-            border-radius: 10px;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 16px;
             overflow: hidden;
-            margin: 10px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
         }
 
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #f39c12 0%, #e67e22 100%);
-            border-radius: 10px;
-            transition: width 0.5s ease;
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 18px;
         }
 
-        .info-box {
-            background: #e3f2fd;
-            border-left: 4px solid #2196f3;
-            padding: 15px;
+        .breakdown-table th {
+            background: #091427;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .breakdown-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .breakdown-table tr:hover {
+            background: #f0f4ff;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .breakdown-table tr:last-child {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: 700;
+        }
+
+        .breakdown-table tr:last-child:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        .savings-chart {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .chart-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #091427;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #091427;
+        }
+
+        .chart-card h4 {
+            color: #091427;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .chart-card p {
+            margin: 12px 0;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 18px;
+        }
+
+        .chart-card p strong {
+            color: #2d3748;
+        }
+
+        .chart-card.highlight {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+            transform: scale(1.02);
+        }
+
+        .chart-card.highlight::before {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .chart-card.highlight h4 {
+            color: #10b981;
+        }
+
+        .savings-insights {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border-left: 6px solid #091427;
+            box-shadow: 0 10px 30px rgba(9, 20, 39, 0.1);
+        }
+
+        .savings-insights h4 {
+            margin-bottom: 20px;
+            color: #091427;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .savings-insights ul {
+            padding-left: 25px;
+        }
+
+        .savings-insights li {
             margin: 15px 0;
-            border-radius: 4px;
+            color: #4a5568;
+            font-weight: 500;
+            line-height: 1.7;
         }
 
-        .info-box h5 {
-            color: #1976d2;
-            margin-bottom: 8px;
+        .savings-insights strong {
+            color: #2d3748;
         }
 
-        .info-box p {
-            color: #424242;
-            font-size: 0.9rem;
+        .cta-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
         }
 
-        @media (max-width: 600px) {
-            .progress-bar { padding: 25px 20px; }
-            .progress-line { left: 20px; right: 20px; }
-            .form-container { padding: 20px; }
-            .btn-group { flex-direction: column; gap: 10px; }
-            .btn { width: 100%; }
-            .result-grid { grid-template-columns: 1fr; }
-            .breakdown-item { flex-direction: column; gap: 5px; }
+        .cta-section h3 {
+            margin-bottom: 20px;
+            color: #1a202c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #091427;
+            font-weight: bold;
+        }
+
+        small {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .savings-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .savings-header {
+                padding: 30px 20px;
+            }
+
+            .savings-header h1 {
+                font-size: 2rem;
+            }
+
+            .progress-bar {
+                padding: 25px 30px;
+            }
+
+            .progress-line {
+                left: 30px;
+                right: 30px;
+            }
+
+            .form-container {
+                padding: 25px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .savings-chart {
+                grid-template-columns: 1fr;
+            }
+
+            .breakdown-table {
+                font-size: 0.9rem;
+            }
+
+            .breakdown-table th,
+            .breakdown-table td {
+                padding: 15px 12px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+
+            .savings-breakdown {
+                padding: 20px;
+            }
+
+            .cta-section {
+                padding: 25px 20px;
+            }
+        }
+
+        /* Additional Enhancements */
+        .result-item {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .result-item:hover::before {
+            left: 100%;
+        }
+
+        .chart-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .chart-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(9, 20, 39, 0.05) 0%, transparent 70%);
+            transition: all 0.3s ease;
+        }
+
+        .chart-card:hover::after {
+            transform: scale(1.2);
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Success Animation */
+        .success-animation {
+            animation: successPulse 0.6s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        /* Enhanced Focus States */
+        .form-group input:focus,
+        .form-group select:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.15);
+        }
+
+        /* Smooth Transitions */
+        .result-card,
+        .chart-card,
+        .savings-breakdown,
+        .savings-insights,
+        .cta-section {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Enhanced Button States */
+        .btn:active {
+            transform: translateY(0);
+            transition: transform 0.1s ease;
+        }
+
+        .cta-btn:active {
+            transform: translateY(-1px);
+            transition: transform 0.1s ease;
         }
     </style>
 </head>
-
-<body>
-    <div class="container">
-        <header>
+<body class="savings-body">
+    <div class="savings-container">
+        <header class="savings-header">
             <h1>Savings Calculator</h1>
-            <p>Plan your financial future with our comprehensive savings calculator</p>
+            <p>Calculate how long it will take to reach your savings goal*</p>
         </header>
 
         <div class="progress-bar">
             <div class="progress-line"></div>
-            <div class="step active">1</div>
-            <div class="step">2</div>
-            <div class="step">3</div>
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
         </div>
 
+        <!-- Step 1: Savings Details -->
         <div class="form-container">
-            <!-- Step 1: Savings Goals Form -->
             <div class="form-step active" id="step1">
-                <h2 class="step-title">Your Savings Goals</h2>
+                <h2 class="step-title">Your Savings Details</h2>
                 <form id="savingsForm">
                     <div class="form-group">
-                        <label>Savings Goal (AUD):</label>
-                        <input type="text" name="savingsGoal" value="$50,000" required>
-                        <small style="color: #666;">What are you saving for? (house deposit, holiday, emergency fund, etc.)</small>
+                        <label>💰 Current Savings:</label>
+                        <input type="text" name="currentSavings" placeholder="$5,000" class="savings-calculator-input" required>
+                        <small>Amount you currently have saved</small>
                     </div>
 
                     <div class="form-group">
-                        <label>Current Savings (AUD):</label>
-                        <input type="text" name="currentSavings" value="$10,000" required>
+                        <label>🎯 Savings Goal:</label>
+                        <input type="text" name="savingsGoal" placeholder="$50,000" class="savings-calculator-input" required>
+                        <small>Amount you want to save</small>
                     </div>
 
                     <div class="form-group">
-                        <label>Monthly Savings Amount (AUD):</label>
-                        <input type="text" name="monthlySavings" value="$1,000" required>
+                        <label>📈 Monthly Savings:</label>
+                        <input type="text" name="monthlySavings" placeholder="$500" class="savings-calculator-input" required>
+                        <small>Amount you can save each month</small>
                     </div>
 
                     <div class="form-group">
-                        <label>Interest Rate (% per annum):</label>
-                        <input type="number" name="interestRate" value="3.5" step="0.1" min="0" max="20" required>
-                        <small style="color: #666;">Expected return on your savings</small>
+                        <label>📊 Annual Interest Rate (%):</label>
+                        <input type="number" name="interestRate" placeholder="3.5" step="0.1" class="savings-calculator-input" required>
+                        <small>Expected annual return on your savings</small>
                     </div>
 
                     <div class="form-group">
-                        <label>Goal Timeline (years):</label>
-                        <select name="timeline" required>
-                            <option value="1">1 year</option>
-                            <option value="2">2 years</option>
-                            <option value="3">3 years</option>
-                            <option value="5" selected>5 years</option>
-                            <option value="10">10 years</option>
-                            <option value="15">15 years</option>
-                            <option value="20">20 years</option>
+                        <label>🔄 Interest Frequency:</label>
+                        <select name="interestFrequency" class="savings-calculator-select" required>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="annually">Annually</option>
                         </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Additional Contributions:</label>
-                        <select name="additionalContributions" required>
-                            <option value="none">No additional contributions</option>
-                            <option value="bonus">Annual bonus</option>
-                            <option value="tax-refund">Tax refund</option>
-                            <option value="side-income">Side income</option>
-                            <option value="other">Other</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Additional Amount (AUD):</label>
-                        <input type="text" name="additionalAmount" value="$0" disabled>
-                        <small style="color: #666;">Only applicable if you selected additional contributions</small>
-                    </div>
-
-                    <div class="info-box">
-                        <h5>💡 Savings Tips</h5>
-                        <p>• Pay yourself first - set up automatic transfers<br>
-                        • Consider high-interest savings accounts<br>
-                        • Review and adjust your savings plan regularly<br>
-                        • Look for ways to increase your income</p>
+                        <small>How often interest is paid</small>
                     </div>
 
                     <div class="btn-group">
                         <div></div>
-                        <button type="button" class="btn btn-next" onclick="calculateSavings()">Calculate Savings Plan</button>
+                        <button type="button" class="btn btn-next" onclick="calculateSavings()">Calculate Timeline</button>
                     </div>
                 </form>
             </div>
 
             <!-- Step 2: Contact Details -->
             <div class="form-step" id="step2">
-                <h2 class="step-title">Get Your Savings Report</h2>
+                <h2 class="step-title">Get Your Savings Analysis</h2>
                 <div class="success-message">
-                    ✅ Your savings plan is ready!
+                    ✓ Your savings calculation has been completed successfully!
                 </div>
                 <p style="text-align: center; margin-bottom: 30px;">
-                    Enter your details below to receive a detailed savings report and financial planning advice
+                    Before you can access your report, please provide us with your details
                 </p>
                 <form id="contactForm">
                     <div class="form-group">
-                        <label>First Name:</label>
-                        <input type="text" name="firstName" required>
+                        <label class="required-field">First Name:</label>
+                        <input type="text" name="firstName" class="savings-calculator-input" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Last Name:</label>
-                        <input type="text" name="lastName" required>
+                        <label class="required-field">Last Name:</label>
+                        <input type="text" name="lastName" class="savings-calculator-input" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Phone Number:</label>
-                        <input type="tel" name="phone" required>
+                        <label class="required-field">Phone Number:</label>
+                        <input type="tel" name="phone" required 
+                               pattern="^(\+61|0)[2-9]\d{8}$|^(\+61|0)4\d{8}$" 
+                               placeholder="e.g., 0412 345 678 or +61 412 345 678"
+                               title="Please enter a valid Australian phone number (mobile: 04xx xxx xxx or landline: 0x xxxx xxxx)"
+                               id="phoneInput">
+                        <small id="phoneError" class="error-message" style="color: #e53e3e; display: none;">Please enter a valid Australian phone number</small>
                     </div>
                     
                     <div class="form-group">
-                        <label>Email Address:</label>
-                        <input type="email" name="email" required>
+                        <label class="required-field">Email Address:</label>
+                        <input type="email" name="email" class="savings-calculator-input" required>
                     </div>
 
                     <div class="form-group">
-                        <label>Age Group:</label>
-                        <select name="ageGroup">
-                            <option value="">Select your age group</option>
-                            <option value="18-25">18-25 years</option>
-                            <option value="26-35">26-35 years</option>
-                            <option value="36-45">36-45 years</option>
-                            <option value="46-55">46-55 years</option>
-                            <option value="56-65">56-65 years</option>
-                            <option value="65+">65+ years</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Financial Goals:</label>
-                        <select name="financialGoals">
-                            <option value="">Select your primary goal</option>
-                            <option value="house">Buy a house</option>
-                            <option value="retirement">Retirement planning</option>
-                            <option value="emergency">Emergency fund</option>
-                            <option value="holiday">Holiday/travel</option>
-                            <option value="education">Education</option>
-                            <option value="business">Start a business</option>
-                            <option value="other">Other</option>
-                        </select>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="communicationsConsent2" name="communicationsConsent" required>
+                            <label for="communicationsConsent2" class="required-field">I agree to receive other communications from Liviti Property, and agree to their <a href="https://liviti.com.au/privacy-policy/" target="_blank" style="color: #091427; text-decoration: underline;">privacy policy</a> and <a href="https://liviti.com.au/terms-conditions/" target="_blank" style="color: #091427; text-decoration: underline;">terms and conditions</a></label>
+                        </div>
                     </div>
 
                     <div class="btn-group">
                         <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
-                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Savings Report</button>
+                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Analysis</button>
                     </div>
                 </form>
             </div>
 
             <!-- Step 3: Results -->
             <div class="form-step" id="step3">
-                <h2 class="step-title">Your Savings Plan Summary</h2>
+                <h2 class="step-title">Your Savings Analysis</h2>
 
+                <!-- Success Celebration -->
+                <div class="success-message">
+                    🎉 Congratulations! Your savings journey has been calculated successfully
+                </div>
+
+                <!-- Main Results Card -->
                 <div class="result-card">
-                    <h3>Savings Projection</h3>
+                    <h3>💰 Savings Summary</h3>
                     <div class="result-grid">
                         <div class="result-item">
                             <div class="result-label">Time to Goal</div>
-                            <div class="result-value" id="timeToGoal">0 years</div>
+                            <div class="result-value" id="timeToGoalResult">0 years</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Total Saved</div>
-                            <div class="result-value" id="totalSaved">$0</div>
+                            <div class="result-label">Total Interest</div>
+                            <div class="result-value" id="totalInterestResult">$0</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Interest Earned</div>
-                            <div class="result-value" id="interestEarned">$0</div>
+                            <div class="result-label">Final Balance</div>
+                            <div class="result-value" id="finalBalanceResult">$0</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Goal Achievement</div>
-                            <div class="result-value" id="goalAchievement">0%</div>
+                            <div class="result-label">Monthly Required</div>
+                            <div class="result-value" id="monthlyRequiredResult">$0</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="progress-chart">
-                    <h4 style="margin-bottom: 15px; color: #2c3e50;">Progress to Goal</h4>
-                    <div class="progress-bar-savings">
-                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; margin-top: 10px; font-size: 0.9rem; color: #666;">
-                        <span>Current: $<span id="currentProgress">0</span></span>
-                        <span>Goal: $<span id="goalAmount">0</span></span>
-                    </div>
+                <div class="savings-chart" id="savingsChart">
+                    <!-- Savings comparison cards will be populated here -->
                 </div>
 
+                <!-- Savings Breakdown Table -->
                 <div class="savings-breakdown">
-                    <h4 style="margin-bottom: 15px; color: #2c3e50;">Detailed Breakdown</h4>
-                    <div class="breakdown-item">
-                        <span>Monthly Savings:</span>
-                        <span id="summaryMonthlySavings">$0</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span>Annual Savings:</span>
-                        <span id="summaryAnnualSavings">$0</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span>Interest Rate:</span>
-                        <span id="summaryInterestRate">0%</span>
-                    </div>
-                    <div class="breakdown-item">
-                        <span>Additional Contributions:</span>
-                        <span id="summaryAdditional">$0</span>
-                    </div>
+                    <h3 class="section-title">📊 Savings Breakdown</h3>
+                    <table class="breakdown-table">
+                        <thead>
+                            <tr>
+                                <th>Component</th>
+                                <th>Amount</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Current Savings</td>
+                                <td id="currentSavingsBreakdown">$5,000</td>
+                                <td>Amount you currently have</td>
+                            </tr>
+                            <tr>
+                                <td>Monthly Contributions</td>
+                                <td id="monthlyContributionsBreakdown">$0</td>
+                                <td>Total monthly savings over time</td>
+                            </tr>
+                            <tr>
+                                <td>Interest Earned</td>
+                                <td id="interestEarnedBreakdown">$0</td>
+                                <td>Total interest earned</td>
+                            </tr>
+                            <tr>
+                                <td>Goal Amount</td>
+                                <td id="goalAmountBreakdown">$50,000</td>
+                                <td>Your target savings amount</td>
+                            </tr>
+                            <tr>
+                                <td>Time Required</td>
+                                <td id="timeRequiredBreakdown">0 years</td>
+                                <td>Years to reach your goal</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Savings Strategies</h3>
-                    <p style="margin-bottom: 15px;">
-                        <strong>Based on your savings plan, consider these strategies:</strong>
-                    </p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Set up automatic transfers to your savings account</li>
-                        <li>Look for high-interest savings accounts</li>
-                        <li>Consider salary sacrificing into superannuation</li>
-                        <li>Review your budget for additional savings opportunities</li>
-                        <li>Explore investment options for higher returns</li>
+                <div class="savings-insights">
+                    <h4 style="margin-bottom: 10px; color: #3498db;">💡 Key Insights</h4>
+                    <ul style="padding-left: 20px;">
+                        <li>You'll reach your goal in <strong id="timeInsight">0</strong> years</li>
+                        <li>You'll contribute <strong id="contributionsInsight">$0</strong> in total</li>
+                        <li>Interest earned will be <strong id="interestInsight">$0</strong></li>
+                        <li>Your savings will grow by <strong id="growthInsight">0</strong>%</li>
+                        <li>You'll need to save <strong id="monthlyInsight">$0</strong> per month</li>
                     </ul>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #e8f5e9; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Next Steps</h3>
-                    <p style="margin-bottom: 15px;">
-                        <strong>Thank you for using our calculator!</strong> One of our financial advisors will contact you within
-                        24 hours to discuss your savings strategy and financial planning options.
-                    </p>
+                <!-- Call to Action Section -->
+                <div class="cta-section">
+                    <h3>🏠 Need Help with Your Financial Journey?</h3>
                     <p>
-                        <strong>What we can help you with:</strong>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Personalized savings strategies</li>
-                        <li>Investment advice and options</li>
-                        <li>Budget planning and optimization</li>
-                        <li>Financial goal setting and tracking</li>
-                    </ul>
+                        Our expert brokers can help you navigate home loans, investment strategies, and financial planning. 
+                        Get personalized advice tailored to your Australian financial situation.
                     </p>
+                    <div class="cta-buttons">
+                        <button type="button" class="cta-btn">
+                            💰 I need help with Finance
+                        </button>
+                        <button type="button" class="cta-btn">
+                            🏡 I want to buy a Property
+                        </button>
+                        <a href="https://liviti.com.au/book-a-call/" target="_blank">
+                            <button type="button" class="cta-btn">
+                                📈 Investment Planning
+                            </button>
+                        </a>
+                    </div>
                 </div>
 
-                <div class="btn-group" style="margin-top: 30px;">
-                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">Go Back</button>
-                    <button type="button" class="btn" style="background: #27ae60; color: white;"
+                <!-- Action Buttons -->
+                <div class="btn-group" style="margin-top: 40px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                        ← Go Back
+                    </button>
+                    <button type="button" class="btn" style="background: #091427; color: white;"
                         onclick="location.reload()">
-                        Plan Another Goal
+                        🔄 Start Over
                     </button>
                 </div>
             </div>
@@ -569,10 +1061,8 @@
     </div>
 
     <script>
-        // Global variable to store savings calculation data
         let savingsData = null;
 
-        // Function to navigate between steps
         function nextStep(step) {
             $('#step' + (step - 1)).removeClass('active');
             $('#step' + step).addClass('active');
@@ -592,116 +1082,120 @@
         function updateProgress(currentStep) {
             $('.step').removeClass('active completed');
             
+            // Mark previous steps as completed
             for (let i = 1; i < currentStep; i++) {
                 $('.step').eq(i - 1).addClass('completed');
             }
             
+            // Mark current step as active
             $('.step').eq(currentStep - 1).addClass('active');
             
-            const progressWidth = (currentStep - 1) * 33.33;
-            $('.progress-line::before').css('width', progressWidth + '%');
+            // Update progress line width based on current step
+            let progressWidth = 0;
+            if (currentStep === 1) progressWidth = 0;
+            else if (currentStep === 2) progressWidth = 50;
+            else if (currentStep === 3) progressWidth = 100;
+            
+            $('.progress-line').css('--progress-width', progressWidth + '%');
         }
 
         function calculateSavings() {
-            // Get form values
-            const savingsGoal = parseFloat($('input[name="savingsGoal"]').val().replace(/[^0-9.-]+/g, ''));
-            const currentSavings = parseFloat($('input[name="currentSavings"]').val().replace(/[^0-9.-]+/g, ''));
-            const monthlySavings = parseFloat($('input[name="monthlySavings"]').val().replace(/[^0-9.-]+/g, ''));
-            const interestRate = parseFloat($('input[name="interestRate"]').val());
-            const timeline = parseInt($('select[name="timeline"]').val());
-            const additionalContributions = $('select[name="additionalContributions"]').val();
-            const additionalAmount = parseFloat($('input[name="additionalAmount"]').val().replace(/[^0-9.-]+/g, ''));
-
-            // Validate inputs
-            if (!savingsGoal || !currentSavings || !monthlySavings || !interestRate) {
-                alert('Please fill in all required fields.');
+            // Validate form first
+            var form = document.getElementById('savingsForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
                 return;
             }
 
-            // Show loading state
-            $('#step1 button').prop('disabled', true).text('Calculating...');
-
-            // Calculate savings projection
-            const monthlyRate = interestRate / 100 / 12;
-            const annualSavings = monthlySavings * 12;
-            const annualAdditional = additionalAmount || 0;
+            const formData = $('#savingsForm').serializeArray();
+            const data = {};
             
-            let totalSaved = currentSavings;
-            let interestEarned = 0;
-            let timeToGoal = 0;
-            let goalAchieved = false;
+            $.each(formData, function(i, field) {
+                data[field.name] = field.value;
+            });
 
-            // Calculate month by month until goal is reached or timeline is reached
-            for (let month = 1; month <= timeline * 12; month++) {
-                // Add monthly savings
-                totalSaved += monthlySavings;
+            // Parse numeric values
+            const currentSavings = parseFloat(data.currentSavings.replace(/[^0-9.-]+/g, ''));
+            const savingsGoal = parseFloat(data.savingsGoal.replace(/[^0-9.-]+/g, ''));
+            const monthlySavings = parseFloat(data.monthlySavings.replace(/[^0-9.-]+/g, ''));
+            const annualRate = parseFloat(data.interestRate);
+
+            // Additional validation for numeric values
+            if (isNaN(currentSavings) || currentSavings < 0) {
+                alert('Please enter a valid current savings amount.');
+                return;
+            }
+            if (isNaN(savingsGoal) || savingsGoal <= 0) {
+                alert('Please enter a valid savings goal amount.');
+                return;
+            }
+            if (isNaN(monthlySavings) || monthlySavings <= 0) {
+                alert('Please enter a valid monthly savings amount.');
+                return;
+            }
+            if (isNaN(annualRate) || annualRate < 0 || annualRate > 20) {
+                alert('Please enter a valid interest rate between 0% and 20%.');
+                return;
+            }
+            const interestFrequency = data.interestFrequency;
+
+            // Calculate monthly rate
+            const monthlyRate = annualRate / 100 / 12;
+            
+            // Calculate time to reach goal
+            let balance = currentSavings;
+            let months = 0;
+            let totalInterest = 0;
+            let totalContributions = 0;
+
+            while (balance < savingsGoal && months < 600) { // Max 50 years
+                balance += monthlySavings;
+                totalContributions += monthlySavings;
                 
-                // Add annual additional contribution (if applicable)
-                if (month % 12 === 0 && additionalContributions !== 'none') {
-                    totalSaved += annualAdditional;
-                }
+                const monthlyInterest = balance * monthlyRate;
+                balance += monthlyInterest;
+                totalInterest += monthlyInterest;
                 
-                // Calculate interest on current balance
-                const monthlyInterest = totalSaved * monthlyRate;
-                totalSaved += monthlyInterest;
-                interestEarned += monthlyInterest;
-                
-                // Check if goal is achieved
-                if (totalSaved >= savingsGoal && !goalAchieved) {
-                    timeToGoal = month / 12;
-                    goalAchieved = true;
-                }
+                months++;
             }
 
-            // If goal not achieved within timeline, calculate how much more time is needed
-            if (!goalAchieved) {
-                let remainingAmount = savingsGoal - totalSaved;
-                let additionalMonths = 0;
-                
-                while (remainingAmount > 0 && additionalMonths < 120) { // Max 10 additional years
-                    remainingAmount -= monthlySavings;
-                    if (additionalMonths % 12 === 0 && additionalContributions !== 'none') {
-                        remainingAmount -= annualAdditional;
-                    }
-                    additionalMonths++;
-                }
-                
-                timeToGoal = timeline + (additionalMonths / 12);
-            }
+            const years = months / 12;
+            const finalBalance = balance;
+            const monthlyRequired = monthlySavings;
 
-            // Calculate goal achievement percentage
-            const goalAchievement = Math.min((totalSaved / savingsGoal) * 100, 100);
-
-            // Store savings data
             savingsData = {
-                savingsGoal: savingsGoal,
                 currentSavings: currentSavings,
+                savingsGoal: savingsGoal,
                 monthlySavings: monthlySavings,
-                annualSavings: annualSavings,
-                interestRate: interestRate,
-                timeline: timeline,
-                totalSaved: totalSaved,
-                interestEarned: interestEarned,
-                timeToGoal: timeToGoal,
-                goalAchievement: goalAchievement,
-                additionalAmount: annualAdditional
+                annualRate: annualRate,
+                interestFrequency: interestFrequency,
+                timeToGoal: years,
+                totalInterest: totalInterest,
+                finalBalance: finalBalance,
+                monthlyRequired: monthlyRequired,
+                totalContributions: totalContributions
             };
 
-            // Simulate API call delay
-            setTimeout(() => {
-                $('#step1 button').prop('disabled', false).text('Calculate Savings Plan');
-                nextStep(2);
-            }, 1000);
+            nextStep(2);
         }
 
         function submitContact() {
+            // Get the form element
+            var form = document.getElementById('contactForm');
+            
+            // Check if the form is valid
+            if (!form.checkValidity()) {
+                // Trigger HTML5 validation display
+                form.reportValidity();
+                return;
+            }
+            
             var contactData = $('#contactForm').serialize();
             
             $('#step2 button').prop('disabled', true).text('Submitting...');
             
-            // Send contact details to webhook
             $.ajax({
-                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                url: 'https://hook.us1.make.com/p8vg8uwo4vga9xybg610czcmqc3c9ceq',
                 type: 'POST',
                 data: contactData,
                 success: function(response) {
@@ -717,51 +1211,90 @@
 
         function showResults() {
             if (savingsData) {
-                // Update result values
-                document.getElementById('timeToGoal').textContent = savingsData.timeToGoal.toFixed(1) + ' years';
-                document.getElementById('totalSaved').textContent = formatCurrency(savingsData.totalSaved);
-                document.getElementById('interestEarned').textContent = formatCurrency(savingsData.interestEarned);
-                document.getElementById('goalAchievement').textContent = savingsData.goalAchievement.toFixed(1) + '%';
+                // Add success animation
+                document.querySelector('.result-card').classList.add('success-animation');
+                
+                // Update summary results with animation delay
+                setTimeout(() => {
+                    document.getElementById('timeToGoalResult').textContent = savingsData.timeToGoal.toFixed(1) + ' years';
+                }, 200);
+                setTimeout(() => {
+                    document.getElementById('totalInterestResult').textContent = '$' + Math.round(savingsData.totalInterest).toLocaleString();
+                }, 400);
+                setTimeout(() => {
+                    document.getElementById('finalBalanceResult').textContent = '$' + Math.round(savingsData.finalBalance).toLocaleString();
+                }, 600);
+                setTimeout(() => {
+                    document.getElementById('monthlyRequiredResult').textContent = '$' + Math.round(savingsData.monthlyRequired).toLocaleString();
+                }, 800);
 
-                // Update progress bar
-                const progressPercentage = Math.min((savingsData.totalSaved / savingsData.savingsGoal) * 100, 100);
-                document.getElementById('progressFill').style.width = progressPercentage + '%';
-                document.getElementById('currentProgress').textContent = formatCurrency(savingsData.totalSaved).replace('$', '');
-                document.getElementById('goalAmount').textContent = formatCurrency(savingsData.savingsGoal).replace('$', '');
+                // Create savings comparison cards
+                const savingsChartHtml = `
+                    <div class="chart-card">
+                        <h4>💰 Your Savings Plan</h4>
+                        <p><strong>Current:</strong> $${savingsData.currentSavings.toLocaleString()}</p>
+                        <p><strong>Monthly:</strong> $${savingsData.monthlySavings.toLocaleString()}</p>
+                        <p><strong>Goal:</strong> $${savingsData.savingsGoal.toLocaleString()}</p>
+                        <p><strong>Time:</strong> ${savingsData.timeToGoal.toFixed(1)} years</p>
+                    </div>
+                    <div class="chart-card highlight">
+                        <h4>🚀 Growth Analysis</h4>
+                        <p><strong>Total Interest:</strong> $${Math.round(savingsData.totalInterest).toLocaleString()}</p>
+                        <p><strong>Contributions:</strong> $${Math.round(savingsData.totalContributions).toLocaleString()}</p>
+                        <p><strong>Interest Rate:</strong> ${savingsData.annualRate}%</p>
+                        <p><strong>Final Balance:</strong> $${Math.round(savingsData.finalBalance).toLocaleString()}</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>📊 Monthly Breakdown</h4>
+                        <p><strong>Monthly Savings:</strong> $${savingsData.monthlySavings.toLocaleString()}</p>
+                        <p><strong>Interest per Month:</strong> $${Math.round(savingsData.totalInterest / (savingsData.timeToGoal * 12)).toLocaleString()}</p>
+                        <p><strong>Growth Rate:</strong> ${((savingsData.finalBalance - savingsData.currentSavings) / savingsData.currentSavings * 100).toFixed(1)}%</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>📈 Progress Tracking</h4>
+                        <p><strong>Starting Point:</strong> $${savingsData.currentSavings.toLocaleString()}</p>
+                        <p><strong>Monthly Growth:</strong> $${Math.round(savingsData.monthlySavings + (savingsData.currentSavings * savingsData.annualRate / 100 / 12)).toLocaleString()}</p>
+                        <p><strong>Years to Goal:</strong> ${savingsData.timeToGoal.toFixed(1)}</p>
+                        <p><strong>Goal Achievement:</strong> ${((savingsData.currentSavings / savingsData.savingsGoal) * 100).toFixed(1)}%</p>
+                    </div>
+                `;
+                document.getElementById('savingsChart').innerHTML = savingsChartHtml;
 
-                // Update summary
-                document.getElementById('summaryMonthlySavings').textContent = formatCurrency(savingsData.monthlySavings);
-                document.getElementById('summaryAnnualSavings').textContent = formatCurrency(savingsData.annualSavings);
-                document.getElementById('summaryInterestRate').textContent = savingsData.interestRate + '%';
-                document.getElementById('summaryAdditional').textContent = formatCurrency(savingsData.additionalAmount);
+                // Update breakdown table
+                document.getElementById('currentSavingsBreakdown').textContent = '$' + savingsData.currentSavings.toLocaleString();
+                document.getElementById('monthlyContributionsBreakdown').textContent = '$' + Math.round(savingsData.totalContributions).toLocaleString();
+                document.getElementById('interestEarnedBreakdown').textContent = '$' + Math.round(savingsData.totalInterest).toLocaleString();
+                document.getElementById('goalAmountBreakdown').textContent = '$' + savingsData.savingsGoal.toLocaleString();
+                document.getElementById('timeRequiredBreakdown').textContent = savingsData.timeToGoal.toFixed(1) + ' years';
+
+                // Update insights
+                document.getElementById('timeInsight').textContent = savingsData.timeToGoal.toFixed(1);
+                document.getElementById('contributionsInsight').textContent = '$' + Math.round(savingsData.totalContributions).toLocaleString();
+                document.getElementById('interestInsight').textContent = '$' + Math.round(savingsData.totalInterest).toLocaleString();
+                document.getElementById('growthInsight').textContent = ((savingsData.finalBalance - savingsData.currentSavings) / savingsData.currentSavings * 100).toFixed(1);
+                document.getElementById('monthlyInsight').textContent = '$' + Math.round(savingsData.monthlyRequired).toLocaleString();
             }
         }
 
-        function formatCurrency(amount) {
-            return '$' + amount.toLocaleString('en-AU', {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-            });
-        }
-
-        // Initialize form
         $(document).ready(function () {
             updateProgress(1);
 
-            // Handle additional contributions change
-            $('select[name="additionalContributions"]').change(function() {
-                const hasAdditional = $(this).val() !== 'none';
-                $('input[name="additionalAmount"]').prop('disabled', !hasAdditional);
-            });
-
             // Add input formatting for currency fields
-            $('input[name="savingsGoal"], input[name="currentSavings"], input[name="monthlySavings"], input[name="additionalAmount"]').on('blur', function () {
-                this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
-                    minimumFractionDigits: 0,
-                    maximumFractionDigits: 0
+            $('input[name="currentSavings"], input[name="savingsGoal"], input[name="monthlySavings"]')
+                .on('blur', function () {
+                    this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
                 });
-            });
         });
     </script>
 </body>
-</html> 
+</html>
+
+
+
+
+
+
+

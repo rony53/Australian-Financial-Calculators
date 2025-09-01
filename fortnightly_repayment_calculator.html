@@ -1,227 +1,924 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fortnightly Repayment Calculator - Australia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: #333; line-height: 1.6; padding: 20px; }
-        .container { max-width: 800px; margin: 0 auto; background: white; border-radius: 12px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; }
-        header { background: linear-gradient(90deg, #3498db 0%, #2980b9 100%); color: white; text-align: center; padding: 25px 20px; }
-        header h1 { font-weight: 600; margin-bottom: 10px; font-size: 1.8rem; }
-        header p { opacity: 0.9; font-weight: 300; }
-        .progress-bar { display: flex; justify-content: space-between; padding: 25px 40px; position: relative; }
-        .progress-line { position: absolute; top: 50%; left: 40px; right: 40px; height: 4px; background: #e0e0e0; transform: translateY(-50%); z-index: 1; }
-        .progress-line::before { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 25%; background: #3498db; z-index: 2; }
-        .step { width: 40px; height: 40px; border-radius: 50%; background: white; border: 3px solid #e0e0e0; display: flex; align-items: center; justify-content: center; color: #777; font-weight: 600; position: relative; z-index: 3; }
-        .step.active { border-color: #3498db; color: #3498db; background: #e1f0fa; }
-        .step.completed { background: #3498db; color: white; border-color: #3498db; }
-        .form-container { padding: 30px; }
-        .form-step { display: none; animation: fadeIn 0.5s ease; }
-        .form-step.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        .step-title { text-align: center; margin-bottom: 30px; color: #2c3e50; font-weight: 600; font-size: 1.4rem; }
-        .form-group { margin-bottom: 20px; }
-        label { display: block; margin-bottom: 8px; font-weight: 500; color: #2c3e50; }
-        input, select, textarea { width: 100%; padding: 14px; border: 2px solid #ddd; border-radius: 8px; font-size: 16px; transition: all 0.3s; }
-        input:focus, select:focus, textarea:focus { border-color: #3498db; outline: none; box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2); }
-        .btn-group { display: flex; justify-content: space-between; margin-top: 30px; }
-        .btn { padding: 12px 25px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s; }
-        .btn-prev { background: #f1f1f1; color: #333; }
-        .btn-prev:hover { background: #e0e0e0; }
-        .btn-next, .btn-submit { background: linear-gradient(90deg, #3498db 0%, #2980b9 100%); color: white; }
-        .btn-next:hover, .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1); }
-        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-        .result-card { background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border-radius: 10px; padding: 25px; margin-top: 20px; }
-        .result-card h3 { margin-bottom: 20px; text-align: center; font-size: 1.5rem; }
-        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
-        .result-item { background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); border-radius: 8px; padding: 15px; text-align: center; }
-        .result-value { font-size: 1.8rem; font-weight: 700; margin: 10px 0; color: #fff; }
-        .result-label { font-size: 0.9rem; opacity: 0.9; }
-        .info-box { background: #e1f0fa; border-left: 4px solid #3498db; padding: 15px; margin: 20px 0; border-radius: 0 8px 8px 0; }
-        .info-box h4 { color: #3498db; margin-bottom: 10px; }
-        .comparison-table { background: #f8f9fa; border-radius: 8px; padding: 20px; margin: 20px 0; }
-        .comparison-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #e0e0e0; }
-        .comparison-row:last-child { border-bottom: none; }
-        .frequency-label { font-weight: 600; color: #3498db; }
-        .repayment-amount { color: #666; font-size: 0.9rem; }
-        .savings-highlight { background: #d4edda; color: #155724; padding: 10px; border-radius: 5px; font-weight: 600; }
-        @media (max-width: 600px) { .progress-bar { padding: 25px 20px; } .progress-line { left: 20px; right: 20px; } .form-container { padding: 20px; } .btn-group { flex-direction: column; gap: 10px; } .btn { width: 100%; } .result-grid { grid-template-columns: 1fr; } }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        .fortnightly-repayment-body {
+            background: white;
+            color: #1a202c;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .fortnightly-repayment-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .fortnightly-repayment-header {
+            background: #091427;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fortnightly-repayment-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .fortnightly-repayment-header h1 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .fortnightly-repayment-header p {
+            opacity: 0.95;
+            font-weight: 400;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 30px 50px;
+            position: relative;
+            background: #f8fafc;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 50%;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e2e8f0;
+            transform: translateY(-50%);
+            z-index: 1;
+            border-radius: 2px;
+            --progress-width: 0%;
+            overflow: hidden;
+        }
+
+        .progress-line::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: #091427;
+            border-radius: 2px;
+            z-index: 2;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(9, 20, 39, 0.3);
+        }
+
+        .progress-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: rgba(9, 20, 39, 0.3);
+            border-radius: 2px;
+            z-index: 1;
+            filter: blur(2px);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #091427;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            font-weight: 600;
+            position: relative;
+            z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        .step.active {
+            border-color: #091427;
+            color: #091427;
+            background: #f0f4ff;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+        }
+
+        .step.completed {
+            background: #091427;
+            color: white;
+            border-color: #091427;
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+            transform: scale(1.05);
+        }
+
+        .step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .form-step {
+            display: none;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .step-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #091427;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 18px;
+        }
+
+        .fortnightly-repayment-input,
+        .fortnightly-repayment-select,
+        .fortnightly-repayment-textarea {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8fafc;
+        }
+
+        .fortnightly-repayment-input:focus,
+        .fortnightly-repayment-select:focus,
+        .fortnightly-repayment-textarea:focus {
+            border-color: #091427;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.15);
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            transition: transform 0.1s ease;
+        }
+
+        .btn-prev {
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-prev:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-next,
+        .btn-submit {
+            background: #091427;
+            color: white;
+        }
+
+        .btn-next:hover,
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.2);
+        }
+
+        .result-card {
+            background: #091427;
+            color: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(9, 20, 39, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .result-card h3 {
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .result-item {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .result-item:hover::before {
+            left: 100%;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-label {
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .section-title {
+            margin: 40px 0 25px;
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 30px;
+            background: #091427;
+            border-radius: 3px;
+        }
+
+        .comparison-breakdown {
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 18px 20px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .comparison-table th {
+            background: #091427;
+            color: white;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        .comparison-table tr:hover {
+            background: #f0f4ff;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+
+        .comparison-table .highlight {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            font-weight: 700;
+        }
+
+        .comparison-table .highlight:hover {
+            background: linear-gradient(135deg, #B8833A, #A67530);
+        }
+
+        .savings-insights {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border-left: 6px solid #091427;
+            box-shadow: 0 10px 30px rgba(9, 20, 39, 0.1);
+        }
+
+        .savings-insights h4 {
+            margin-bottom: 20px;
+            color: #091427;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .savings-insights ul {
+            padding-left: 25px;
+        }
+
+        .savings-insights li {
+            margin: 15px 0;
+            color: #4a5568;
+            font-weight: 500;
+            line-height: 1.7;
+        }
+
+        .savings-insights strong {
+            color: #2d3748;
+        }
+
+        .cta-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-section h3 {
+            margin-bottom: 20px;
+            color: #1a202c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(139, 92, 246, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #091427;
+            font-weight: bold;
+        }
+
+        small {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-animation {
+            animation: successPulse 0.6s ease-in-out;
+        }
+
+        @keyframes successPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 768px) {
+            .fortnightly-repayment-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .fortnightly-repayment-header {
+                padding: 30px 20px;
+            }
+
+            .fortnightly-repayment-header h1 {
+                font-size: 2rem;
+            }
+
+            .progress-bar {
+                padding: 25px 30px;
+            }
+
+            .progress-line {
+                left: 30px;
+                right: 30px;
+            }
+
+            .form-container {
+                padding: 25px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .comparison-table th,
+            .comparison-table td {
+                padding: 15px 12px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+
+            .result-card {
+                padding: 25px 20px;
+            }
+
+            .comparison-breakdown {
+                padding: 20px;
+            }
+
+            .cta-section {
+                padding: 25px 20px;
+            }
+        }
     </style>
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1>Fortnightly Repayment Calculator - Australia</h1>
-            <p>Calculate your fortnightly loan repayments and compare with other payment frequencies</p>
+
+<body class="fortnightly-repayment-body">
+    <div class="fortnightly-repayment-container">
+        <header class="fortnightly-repayment-header">
+            <h1>Fortnightly Repayment Calculator</h1>
+            <p>Compare fortnightly vs monthly loan repayments and see your potential savings*</p>
         </header>
 
         <div class="progress-bar">
             <div class="progress-line"></div>
-            <div class="step active">1</div>
-            <div class="step">2</div>
-            <div class="step">3</div>
-            <div class="step">4</div>
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
         </div>
 
-        <!-- Step 1: Loan Details -->
         <div class="form-container">
             <div class="form-step active" id="step1">
-                <h2 class="step-title">Loan Details</h2>
-                <div class="info-box">
-                    <h4>What are Fortnightly Repayments?</h4>
-                    <p>Fortnightly repayments are made every two weeks (26 payments per year). This frequency can help you pay off your loan faster and save on interest compared to monthly payments.</p>
-                </div>
+                <h2 class="step-title">Your Loan Details</h2>
                 <form id="loanForm">
                     <div class="form-group">
-                        <label>Loan Amount:</label>
-                        <input type="number" name="loanAmount" placeholder="Enter loan amount" step="0.01" required>
+                        <label>🏠 Loan Amount:</label>
+                        <input type="text" name="loanAmount" placeholder="$400,000" class="fortnightly-repayment-input" required>
+                        <small>Total amount you want to borrow</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Interest Rate (% per annum):</label>
-                        <input type="number" name="interestRate" placeholder="Enter interest rate" step="0.01" required>
+                        <label>📈 Interest Rate (% p.a.):</label>
+                        <input type="number" name="interestRate" placeholder="6.5" step="0.01" class="fortnightly-repayment-input" required>
+                        <small>Annual interest rate on your loan</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Loan Term (Years):</label>
-                        <input type="number" name="loanTerm" placeholder="Enter loan term" step="0.1" required>
+                        <label>⏰ Loan Term (years):</label>
+                        <input type="number" name="loanTerm" placeholder="30" min="1" max="50" class="fortnightly-repayment-input" required>
+                        <small>How long you want to repay the loan</small>
                     </div>
+
                     <div class="form-group">
-                        <label>Loan Type:</label>
+                        <label>🏦 Loan Type:</label>
                         <select name="loanType" required>
-                            <option value="">Select loan type</option>
-                            <option value="principal_interest">Principal & Interest</option>
-                            <option value="interest_only">Interest Only</option>
+                            <option value="home-loan" selected>Home Loan</option>
+                            <option value="investment-loan">Investment Loan</option>
+                            <option value="personal-loan">Personal Loan</option>
+                            <option value="car-loan">Car Loan</option>
                         </select>
+                        <small>Type of loan you're considering</small>
                     </div>
+
+                    <div class="form-group">
+                        <label>💰 Current Repayment Frequency:</label>
+                        <select name="currentFrequency" required>
+                            <option value="monthly" selected>Monthly</option>
+                            <option value="fortnightly">Fortnightly</option>
+                            <option value="weekly">Weekly</option>
+                        </select>
+                        <small>Your current or planned repayment frequency</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>🎯 Primary Goal:</label>
+                        <select name="primaryGoal" required>
+                            <option value="save-interest" selected>Save on Interest</option>
+                            <option value="pay-off-early">Pay Off Early</option>
+                            <option value="lower-payments">Lower Payments</option>
+                            <option value="compare-options">Compare Options</option>
+                        </select>
+                        <small>What's most important to you</small>
+                    </div>
+
                     <div class="btn-group">
                         <div></div>
-                        <button type="button" class="btn btn-next" onclick="nextStep(2)">Next Step</button>
+                        <button type="button" class="btn btn-next" onclick="calculateRepayments()">Calculate Savings</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Step 2: Additional Options -->
             <div class="form-step" id="step2">
-                <h2 class="step-title">Additional Options</h2>
-                <div class="info-box">
-                    <h4>Australian Loan Considerations</h4>
-                    <p>Consider factors that may affect your fortnightly repayments, such as offset accounts, redraw facilities, and early repayment options.</p>
+                <h2 class="step-title">Get Your Repayment Analysis</h2>
+                <div class="success-message">
+                    ✓ Your fortnightly repayment calculation has been completed successfully!
                 </div>
-                <form id="optionsForm">
+                <p style="text-align: center; margin-bottom: 30px;">
+                    Before you can access your detailed report, please provide us with your details
+                </p>
+                <form id="contactForm">
                     <div class="form-group">
-                        <label>Offset Account Balance:</label>
-                        <input type="number" name="offsetBalance" placeholder="0" step="0.01" value="0">
+                        <label class="required-field">First Name:</label>
+                        <input type="text" name="firstName" class="fortnightly-repayment-input" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label>Additional Fortnightly Payment:</label>
-                        <input type="number" name="additionalPayment" placeholder="0" step="0.01" value="0">
+                        <label class="required-field">Last Name:</label>
+                        <input type="text" name="lastName" class="fortnightly-repayment-input" required>
                     </div>
+                    
                     <div class="form-group">
-                        <label>Lender Type:</label>
-                        <select name="lenderType">
-                            <option value="major_bank">Major Bank</option>
-                            <option value="regional_bank">Regional Bank</option>
-                            <option value="credit_union">Credit Union</option>
-                            <option value="non_bank">Non-Bank Lender</option>
-                        </select>
+                        <label class="required-field">Phone Number:</label>
+                        <input type="tel" name="phone" required 
+                               pattern="^(\+61|0)[2-9]\d{8}$|^(\+61|0)4\d{8}$" 
+                               placeholder="e.g., 0412 345 678 or +61 412 345 678"
+                               title="Please enter a valid Australian phone number (mobile: 04xx xxx xxx or landline: 0x xxxx xxxx)"
+                               id="phoneInput">
+                        <small id="phoneError" class="error-message" style="color: #e53e3e; display: none;">Please enter a valid Australian phone number</small>
                     </div>
+                    
+                    <div class="form-group">
+                        <label class="required-field">Email Address:</label>
+                        <input type="email" name="email" class="fortnightly-repayment-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="communicationsConsent" name="communicationsConsent" required>
+                            <label for="communicationsConsent" class="required-field">I agree to receive other communications from Liviti Property, and agree to their <a href="https://liviti.com.au/privacy-policy/" target="_blank" style="color: #091427; text-decoration: underline;">privacy policy</a> and <a href="https://liviti.com.au/terms-conditions/" target="_blank" style="color: #091427; text-decoration: underline;">terms and conditions</a></label>
+                        </div>
+                    </div>
+
                     <div class="btn-group">
                         <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
-                        <button type="button" class="btn btn-next" onclick="nextStep(3)">Next Step</button>
+                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Analysis</button>
                     </div>
                 </form>
             </div>
 
-            <!-- Step 3: Personal Information -->
             <div class="form-step" id="step3">
-                <h2 class="step-title">Personal Information</h2>
-                <div class="info-box">
-                    <h4>Why We Need Your Details</h4>
-                    <p>Your contact information helps us provide personalized fortnightly repayment analysis and follow up with detailed loan optimization strategies.</p>
-                </div>
-                <form id="personalForm">
-                    <div class="form-group">
-                        <label>First Name:</label>
-                        <input type="text" name="firstName" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Last Name:</label>
-                        <input type="text" name="lastName" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Phone Number:</label>
-                        <input type="tel" name="phone" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Email Address:</label>
-                        <input type="email" name="email" required>
-                    </div>
-                    <div class="btn-group">
-                        <button type="button" class="btn btn-prev" onclick="prevStep(2)">Previous</button>
-                        <button type="button" class="btn btn-next" onclick="calculateFortnightlyRepayment()">Calculate</button>
-                    </div>
-                </form>
-            </div>
+                <h2 class="step-title">Your Repayment Analysis</h2>
 
-            <!-- Step 4: Results -->
-            <div class="form-step" id="step4">
-                <h2 class="step-title">Your Fortnightly Repayment Results</h2>
+                <div class="success-message">
+                    🎉 Congratulations! Your fortnightly repayment savings have been calculated successfully
+                </div>
+
                 <div class="result-card">
-                    <h3>Fortnightly Repayment Summary</h3>
+                    <h3>💰 Repayment Comparison Summary</h3>
                     <div class="result-grid">
                         <div class="result-item">
-                            <div class="result-label">Fortnightly Repayment</div>
-                            <div class="result-value" id="fortnightlyRepayment">$0</div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Monthly Equivalent</div>
-                            <div class="result-value" id="monthlyEquivalent">$0</div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Total Interest Paid</div>
-                            <div class="result-value" id="totalInterest">$0</div>
-                        </div>
-                        <div class="result-item">
                             <div class="result-label">Interest Savings</div>
-                            <div class="result-value" id="interestSavings">$0</div>
+                            <div class="result-value" id="interestSavingsResult">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Time Saved</div>
+                            <div class="result-value" id="timeSavedResult">0 years</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Fortnightly Payment</div>
+                            <div class="result-value" id="fortnightlyPaymentResult">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Monthly Payment</div>
+                            <div class="result-value" id="monthlyPaymentResult">$0</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="comparison-table">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Payment Frequency Comparison</h3>
-                    <div id="frequencyComparison"></div>
+                <div class="comparison-breakdown">
+                    <h3 class="section-title">📊 Detailed Comparison</h3>
+                    <table class="comparison-table">
+                        <thead>
+                            <tr>
+                                <th>Payment Frequency</th>
+                                <th>Payment Amount</th>
+                                <th>Total Interest</th>
+                                <th>Loan Term</th>
+                                <th>Total Paid</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Monthly</td>
+                                <td id="monthlyPaymentBreakdown">$0</td>
+                                <td id="monthlyInterestBreakdown">$0</td>
+                                <td id="monthlyTermBreakdown">0 years</td>
+                                <td id="monthlyTotalBreakdown">$0</td>
+                            </tr>
+                            <tr class="highlight">
+                                <td><strong>Fortnightly</strong></td>
+                                <td id="fortnightlyPaymentBreakdown"><strong>$0</strong></td>
+                                <td id="fortnightlyInterestBreakdown"><strong>$0</strong></td>
+                                <td id="fortnightlyTermBreakdown"><strong>0 years</strong></td>
+                                <td id="fortnightlyTotalBreakdown"><strong>$0</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Weekly</td>
+                                <td id="weeklyPaymentBreakdown">$0</td>
+                                <td id="weeklyInterestBreakdown">$0</td>
+                                <td id="weeklyTermBreakdown">0 years</td>
+                                <td id="weeklyTotalBreakdown">$0</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Benefits of Fortnightly Repayments</h3>
-                    <div id="benefits"></div>
+                <div class="savings-insights">
+                    <h4>💡 Your Repayment Strategy Insights</h4>
+                    <div id="savingsRecommendations">
+                    </div>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #e1f0fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #3498db;">Australian Loan Tips</h3>
-                    <ul style="padding-left: 20px;">
-                        <li>Fortnightly payments align with most Australian pay cycles</li>
-                        <li>Consider offset accounts to reduce interest charges</li>
-                        <li>Check for early repayment penalties on fixed loans</li>
-                        <li>Use redraw facilities for emergency access to funds</li>
-                        <li>Compare rates between major banks and non-bank lenders</li>
-                    </ul>
-                </div>
-
-                <div class="btn-group" style="margin-top: 30px;">
-                    <button type="button" class="btn btn-prev" onclick="prevStep(3)">Go Back</button>
-                    <button type="button" class="btn" style="background: #2ecc71; color: white;" onclick="location.reload()">Start Over</button>
+                <div class="cta-section">
+                    <h3>Ready to Optimize Your Loan Repayments?</h3>
+                    <p>Get personalized advice from our mortgage experts and start saving on your loan today. Switch to fortnightly repayments and accelerate your path to financial freedom.</p>
+                    <div class="cta-buttons">
+                        <button class="cta-btn" onclick="prevStep(2)">Recalculate</button>
+                        <button class="cta-btn" onclick="submitRepaymentAnalysis()">
+                            Save My Analysis
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        let repaymentData = null;
+        let loanData = null;
 
         function nextStep(step) {
             $('#step' + (step - 1)).removeClass('active');
@@ -237,211 +934,297 @@
 
         function updateProgress(currentStep) {
             $('.step').removeClass('active completed');
+            
             for (let i = 1; i < currentStep; i++) {
                 $('.step').eq(i - 1).addClass('completed');
             }
+            
             $('.step').eq(currentStep - 1).addClass('active');
-            const progressWidth = (currentStep - 1) * 25;
-            $('.progress-line::before').css('width', progressWidth + '%');
+            
+            let progressWidth = 0;
+            if (currentStep === 1) progressWidth = 0;
+            else if (currentStep === 2) progressWidth = 50;
+            else if (currentStep === 3) progressWidth = 100;
+            
+            $('.progress-line').css('--progress-width', progressWidth + '%');
         }
 
-        function calculateFortnightlyRepayment() {
-            const loanAmount = parseFloat($('input[name="loanAmount"]').val()) || 0;
-            const interestRate = parseFloat($('input[name="interestRate"]').val()) || 0;
-            const loanTerm = parseFloat($('input[name="loanTerm"]').val()) || 0;
-            const loanType = $('select[name="loanType"]').val();
-            const offsetBalance = parseFloat($('input[name="offsetBalance"]').val()) || 0;
-            const additionalPayment = parseFloat($('input[name="additionalPayment"]').val()) || 0;
-
-            const effectiveLoanAmount = Math.max(0, loanAmount - offsetBalance);
-            const fortnightlyRate = interestRate / 100 / 26;
-            const totalFortnights = loanTerm * 26;
-
-            let fortnightlyRepayment = 0;
-            let totalInterest = 0;
-
-            if (loanType === 'principal_interest') {
-                if (fortnightlyRate > 0) {
-                    fortnightlyRepayment = (effectiveLoanAmount * fortnightlyRate * Math.pow(1 + fortnightlyRate, totalFortnights)) / 
-                                          (Math.pow(1 + fortnightlyRate, totalFortnights) - 1);
-                } else {
-                    fortnightlyRepayment = effectiveLoanAmount / totalFortnights;
-                }
-                fortnightlyRepayment += additionalPayment;
-                totalInterest = (fortnightlyRepayment * totalFortnights) - effectiveLoanAmount;
-            } else if (loanType === 'interest_only') {
-                fortnightlyRepayment = (effectiveLoanAmount * interestRate / 100) / 26;
-                fortnightlyRepayment += additionalPayment;
-                totalInterest = (effectiveLoanAmount * interestRate / 100) * loanTerm;
+        function calculateRepayments() {
+            // Validate form first
+            var form = document.getElementById('loanForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
             }
 
-            const monthlyEquivalent = fortnightlyRepayment * 26 / 12;
+            const formData = $('#loanForm').serializeArray();
+            const data = {};
+            
+            $.each(formData, function(i, field) {
+                data[field.name] = field.value;
+            });
 
-            repaymentData = {
-                loanAmount, effectiveLoanAmount, interestRate, loanTerm, loanType,
-                offsetBalance, additionalPayment, fortnightlyRepayment, monthlyEquivalent, totalInterest
+            const loanAmount = parseFloat(data.loanAmount.replace(/[^0-9.-]+/g, ''));
+            const annualRate = parseFloat(data.interestRate) / 100;
+            const loanTermYears = parseInt(data.loanTerm);
+
+            // Additional validation for numeric values
+            if (isNaN(loanAmount) || loanAmount <= 0) {
+                alert('Please enter a valid loan amount.');
+                return;
+            }
+            if (isNaN(data.interestRate) || data.interestRate <= 0 || data.interestRate > 30) {
+                alert('Please enter a valid interest rate between 0.1% and 30%.');
+                return;
+            }
+            if (isNaN(loanTermYears) || loanTermYears <= 0 || loanTermYears > 50) {
+                alert('Please enter a valid loan term between 1 and 50 years.');
+                return;
+            }
+            const monthlyRate = annualRate / 12;
+            const totalMonths = loanTermYears * 12;
+
+            const monthlyPayment = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / (Math.pow(1 + monthlyRate, totalMonths) - 1);
+            const monthlyTotalInterest = (monthlyPayment * totalMonths) - loanAmount;
+            const monthlyTotalPaid = loanAmount + monthlyTotalInterest;
+
+            const fortnightlyPayment = monthlyPayment / 2;
+            const fortnightlyRate = annualRate / 26;
+            
+            let balance = loanAmount;
+            let fortnights = 0;
+            let fortnightlyTotalInterest = 0;
+
+            while (balance > 0.01 && fortnights < 1000) {
+                const interestPayment = balance * fortnightlyRate;
+                const principalPayment = fortnightlyPayment - interestPayment;
+                
+                if (principalPayment > balance) {
+                    fortnightlyTotalInterest += balance * fortnightlyRate;
+                    balance = 0;
+                } else {
+                    fortnightlyTotalInterest += interestPayment;
+                    balance -= principalPayment;
+                }
+                fortnights++;
+            }
+
+            const fortnightlyTermYears = fortnights / 26;
+            const fortnightlyTotalPaid = loanAmount + fortnightlyTotalInterest;
+
+            const weeklyPayment = monthlyPayment / 4.33;
+            const weeklyRate = annualRate / 52;
+            
+            balance = loanAmount;
+            let weeks = 0;
+            let weeklyTotalInterest = 0;
+
+            while (balance > 0.01 && weeks < 2600) {
+                const interestPayment = balance * weeklyRate;
+                const principalPayment = weeklyPayment - interestPayment;
+                
+                if (principalPayment > balance) {
+                    weeklyTotalInterest += balance * weeklyRate;
+                    balance = 0;
+                } else {
+                    weeklyTotalInterest += interestPayment;
+                    balance -= principalPayment;
+                }
+                weeks++;
+            }
+
+            const weeklyTermYears = weeks / 52;
+            const weeklyTotalPaid = loanAmount + weeklyTotalInterest;
+
+            const interestSavings = monthlyTotalInterest - fortnightlyTotalInterest;
+            const timeSaved = loanTermYears - fortnightlyTermYears;
+
+            loanData = {
+                loanAmount,
+                annualRate: parseFloat(data.interestRate),
+                loanTermYears,
+                loanType: data.loanType,
+                currentFrequency: data.currentFrequency,
+                primaryGoal: data.primaryGoal,
+                monthlyPayment,
+                monthlyTotalInterest,
+                monthlyTotalPaid,
+                monthlyTermYears: loanTermYears,
+                fortnightlyPayment,
+                fortnightlyTotalInterest,
+                fortnightlyTotalPaid,
+                fortnightlyTermYears,
+                weeklyPayment,
+                weeklyTotalInterest,
+                weeklyTotalPaid,
+                weeklyTermYears,
+                interestSavings,
+                timeSaved
             };
 
-            showRepaymentResults();
-            nextStep(4);
+            nextStep(2);
+        }
+
+        function submitContact() {
+            var form = document.getElementById('contactForm');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            var contactData = $('#contactForm').serialize();
+            
+            $('#step2 button').prop('disabled', true).text('Submitting...');
+            
+            $.ajax({
+                url: 'https://hook.us1.make.com/p8vg8uwo4vga9xybg610czcmqc3c9ceq',
+                type: 'POST',
+                data: contactData,
+                success: function(response) {
+                    console.log('Contact submitted successfully');
+                    showRepaymentResults();
+                    nextStep(3);
+                    $('#step2 button').prop('disabled', false).text('Get My Analysis');
+                },
+                error: function() {
+                    console.error('Error submitting contact');
+                    showRepaymentResults();
+                    nextStep(3);
+                    $('#step2 button').prop('disabled', false).text('Get My Analysis');
+                }
+            });
         }
 
         function showRepaymentResults() {
-            if (repaymentData) {
-                document.getElementById('fortnightlyRepayment').textContent = '$' + repaymentData.fortnightlyRepayment.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('monthlyEquivalent').textContent = '$' + repaymentData.monthlyEquivalent.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-                document.getElementById('totalInterest').textContent = '$' + repaymentData.totalInterest.toLocaleString('en-AU', {maximumFractionDigits: 0});
-                
-                // Calculate interest savings vs monthly
-                const monthlyRate = repaymentData.interestRate / 100 / 12;
-                const totalMonths = repaymentData.loanTerm * 12;
-                let monthlyRepayment = 0;
-                if (repaymentData.loanType === 'principal_interest') {
-                    if (monthlyRate > 0) {
-                        monthlyRepayment = (repaymentData.effectiveLoanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
-                                          (Math.pow(1 + monthlyRate, totalMonths) - 1);
-                    } else {
-                        monthlyRepayment = repaymentData.effectiveLoanAmount / totalMonths;
-                    }
-                } else {
-                    monthlyRepayment = (repaymentData.effectiveLoanAmount * repaymentData.interestRate / 100) / 12;
-                }
-                
-                const monthlySavings = repaymentData.monthlyEquivalent - monthlyRepayment;
-                const annualSavings = monthlySavings * 12;
-                const totalSavings = annualSavings * repaymentData.loanTerm;
-                
-                document.getElementById('interestSavings').textContent = '$' + totalSavings.toLocaleString('en-AU', {maximumFractionDigits: 0});
+            if (loanData) {
+                document.getElementById('interestSavingsResult').textContent = '$' + Math.round(loanData.interestSavings).toLocaleString();
+                document.getElementById('timeSavedResult').textContent = loanData.timeSaved.toFixed(1) + ' years';
+                document.getElementById('fortnightlyPaymentResult').textContent = '$' + Math.round(loanData.fortnightlyPayment).toLocaleString();
+                document.getElementById('monthlyPaymentResult').textContent = '$' + Math.round(loanData.monthlyPayment).toLocaleString();
 
-                showFrequencyComparison();
-                showBenefits();
+                document.getElementById('monthlyPaymentBreakdown').textContent = '$' + Math.round(loanData.monthlyPayment).toLocaleString();
+                document.getElementById('monthlyInterestBreakdown').textContent = '$' + Math.round(loanData.monthlyTotalInterest).toLocaleString();
+                document.getElementById('monthlyTermBreakdown').textContent = loanData.monthlyTermYears + ' years';
+                document.getElementById('monthlyTotalBreakdown').textContent = '$' + Math.round(loanData.monthlyTotalPaid).toLocaleString();
+
+                document.getElementById('fortnightlyPaymentBreakdown').textContent = '$' + Math.round(loanData.fortnightlyPayment).toLocaleString();
+                document.getElementById('fortnightlyInterestBreakdown').textContent = '$' + Math.round(loanData.fortnightlyTotalInterest).toLocaleString();
+                document.getElementById('fortnightlyTermBreakdown').textContent = loanData.fortnightlyTermYears.toFixed(1) + ' years';
+                document.getElementById('fortnightlyTotalBreakdown').textContent = '$' + Math.round(loanData.fortnightlyTotalPaid).toLocaleString();
+
+                document.getElementById('weeklyPaymentBreakdown').textContent = '$' + Math.round(loanData.weeklyPayment).toLocaleString();
+                document.getElementById('weeklyInterestBreakdown').textContent = '$' + Math.round(loanData.weeklyTotalInterest).toLocaleString();
+                document.getElementById('weeklyTermBreakdown').textContent = loanData.weeklyTermYears.toFixed(1) + ' years';
+                document.getElementById('weeklyTotalBreakdown').textContent = '$' + Math.round(loanData.weeklyTotalPaid).toLocaleString();
+
+                updateSavingsRecommendations();
             }
         }
 
-        function showFrequencyComparison() {
-            const monthlyRate = repaymentData.interestRate / 100 / 12;
-            const totalMonths = repaymentData.loanTerm * 12;
+        function updateSavingsRecommendations() {
+            const recommendations = document.getElementById('savingsRecommendations');
+            const interestSavings = loanData.interestSavings;
+            const timeSaved = loanData.timeSaved;
             
-            let monthlyRepayment = 0;
-            if (repaymentData.loanType === 'principal_interest') {
-                if (monthlyRate > 0) {
-                    monthlyRepayment = (repaymentData.effectiveLoanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
-                                      (Math.pow(1 + monthlyRate, totalMonths) - 1);
-                } else {
-                    monthlyRepayment = repaymentData.effectiveLoanAmount / totalMonths;
-                }
+            let recommendationText = '';
+            let insights = [];
+
+            if (interestSavings > 50000) {
+                recommendationText = '<p style="margin-bottom: 15px; color: #D69B43;"><strong>🌟 Excellent Savings Opportunity:</strong> Switching to fortnightly repayments could save you over $' + Math.round(interestSavings).toLocaleString() + ' in interest and ' + timeSaved.toFixed(1) + ' years off your loan term. This is a significant financial advantage!</p>';
+                insights.push('Consider making the switch immediately to maximize your savings');
+                insights.push('The extra payments will build equity in your property faster');
+                insights.push('You could be debt-free ' + Math.round(timeSaved) + ' years earlier');
+            } else if (interestSavings > 20000) {
+                recommendationText = '<p style="margin-bottom: 15px; color: #f59e0b;"><strong>📈 Good Savings Potential:</strong> Fortnightly repayments could save you $' + Math.round(interestSavings).toLocaleString() + ' in interest over the life of your loan. This represents meaningful long-term savings.</p>';
+                insights.push('The savings justify switching to fortnightly repayments');
+                insights.push('You\'ll pay off your loan ' + timeSaved.toFixed(1) + ' years earlier');
+                insights.push('Consider automating the payments for consistency');
             } else {
-                monthlyRepayment = (repaymentData.effectiveLoanAmount * repaymentData.interestRate / 100) / 12;
+                recommendationText = '<p style="margin-bottom: 15px; color: #6b7280;"><strong>💡 Moderate Savings:</strong> While the savings of $' + Math.round(interestSavings).toLocaleString() + ' are modest, every dollar counts toward your financial freedom.</p>';
+                insights.push('Even small savings add up over time');
+                insights.push('Consider combining with other strategies like extra repayments');
+                insights.push('Review your loan regularly for better rates');
             }
 
-            const weeklyRepayment = monthlyRepayment * 12 / 52;
-            const yearlyRepayment = monthlyRepayment * 12;
+            if (loanData.loanType === 'home-loan') {
+                insights.push('Home loan interest is generally not tax-deductible for owner-occupiers');
+                insights.push('Consider an offset account to further reduce interest');
+                insights.push('Review your loan annually for better rates and features');
+            } else if (loanData.loanType === 'investment-loan') {
+                insights.push('Investment loan interest may be tax-deductible');
+                insights.push('Consult with a tax professional about deduction strategies');
+                insights.push('Consider interest-only periods if cash flow is important');
+            }
 
-            const frequencies = [
-                { name: 'Weekly', amount: weeklyRepayment, description: 'Every week (52 payments/year)' },
-                { name: 'Fortnightly', amount: repaymentData.fortnightlyRepayment, description: 'Every 2 weeks (26 payments/year)' },
-                { name: 'Monthly', amount: monthlyRepayment, description: 'Every month (12 payments/year)' },
-                { name: 'Yearly', amount: yearlyRepayment, description: 'Once per year' }
-            ];
+            if (loanData.currentFrequency === 'monthly') {
+                insights.push('Switching from monthly to fortnightly is the easiest first step');
+                insights.push('You\'ll make 26 payments per year instead of 12');
+                insights.push('The extra payments go directly toward principal reduction');
+            }
 
-            let comparisonHTML = '';
-            frequencies.forEach(frequency => {
-                const isFortnightly = frequency.name === 'Fortnightly';
-                const savings = isFortnightly ? (monthlyRepayment - (repaymentData.fortnightlyRepayment * 26 / 12)) : 0;
-                
-                comparisonHTML += `
-                    <div class="comparison-row" style="${isFortnightly ? 'background: #e1f0fa; border-radius: 8px; padding: 10px;' : ''}">
-                        <div>
-                            <div class="frequency-label">${frequency.name}</div>
-                            <div>${frequency.description}</div>
-                            ${isFortnightly && savings > 0 ? `<div class="savings-highlight">Saves $${savings.toFixed(2)} per month vs monthly</div>` : ''}
-                        </div>
-                        <div class="repayment-amount">
-                            $${frequency.amount.toLocaleString('en-AU', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
-                        </div>
-                    </div>
-                `;
-            });
+            const insightsList = insights.map(insight => `<li>${insight}</li>`).join('');
 
-            document.getElementById('frequencyComparison').innerHTML = comparisonHTML;
+            recommendations.innerHTML = recommendationText + `
+                <ul style="padding-left: 20px; margin-top: 10px;">
+                    ${insightsList}
+                    <li>Speak with your lender about changing your payment frequency</li>
+                    <li>Consider consulting with a mortgage broker for personalized advice</li>
+                </ul>
+            `;
         }
 
-        function showBenefits() {
-            const monthlyEquivalent = repaymentData.fortnightlyRepayment * 26 / 12;
-            const monthlyRate = repaymentData.interestRate / 100 / 12;
-            const totalMonths = repaymentData.loanTerm * 12;
+        function submitRepaymentAnalysis() {
+            const loanFormData = $('#loanForm').serialize();
+            const contactData = $('#contactForm').serialize();
+            const submissionData = loanFormData + '&' + contactData + '&loanData=' + JSON.stringify(loanData);
             
-            let monthlyRepayment = 0;
-            if (repaymentData.loanType === 'principal_interest') {
-                if (monthlyRate > 0) {
-                    monthlyRepayment = (repaymentData.effectiveLoanAmount * monthlyRate * Math.pow(1 + monthlyRate, totalMonths)) / 
-                                      (Math.pow(1 + monthlyRate, totalMonths) - 1);
-                } else {
-                    monthlyRepayment = repaymentData.effectiveLoanAmount / totalMonths;
-                }
-            } else {
-                monthlyRepayment = (repaymentData.effectiveLoanAmount * repaymentData.interestRate / 100) / 12;
-            }
-
-            const monthlySavings = monthlyEquivalent - monthlyRepayment;
-            const annualSavings = monthlySavings * 12;
-            const totalSavings = annualSavings * repaymentData.loanTerm;
-
-            let benefitsHTML = '';
-            if (monthlySavings > 0) {
-                benefitsHTML = `
-                    <p><strong>Financial Benefits:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Monthly savings: $${monthlySavings.toFixed(2)}</li>
-                        <li>Annual savings: $${annualSavings.toFixed(2)}</li>
-                        <li>Total savings over loan term: $${totalSavings.toFixed(2)}</li>
-                    </ul>
-                `;
-            } else {
-                benefitsHTML = `
-                    <p><strong>Benefits of Fortnightly Payments:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Aligns with most Australian pay cycles</li>
-                        <li>More frequent payments reduce interest accumulation</li>
-                        <li>Easier budgeting with regular smaller payments</li>
-                        <li>Potential for early loan payoff</li>
-                    </ul>
-                `;
-            }
-
-            if (repaymentData.offsetBalance > 0) {
-                benefitsHTML += `
-                    <p style="margin-top: 15px;"><strong>Offset Account Benefits:</strong></p>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Reduced interest charges on $${repaymentData.offsetBalance.toLocaleString('en-AU')} of your loan</li>
-                        <li>Maintain access to your savings</li>
-                        <li>Tax-effective way to reduce loan costs</li>
-                    </ul>
-                `;
-            }
-
-            document.getElementById('benefits').innerHTML = benefitsHTML;
-        }
-
-        function submitPersonalDetails() {
-            const personalData = $('#personalForm').serialize();
+            $('.cta-btn').prop('disabled', true).html('<span class="loading"></span> Saving...');
+            
             $.ajax({
                 url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
                 type: 'POST',
-                data: personalData,
-                success: function(response) { console.log('Personal details submitted successfully'); },
-                error: function() { console.error('Error submitting personal details'); }
+                data: submissionData,
+                success: function(response) {
+                    console.log('Repayment analysis submitted successfully');
+                    $('.cta-section').addClass('success-animation');
+                    $('.cta-btn').prop('disabled', false).text('Analysis Saved Successfully!');
+                    setTimeout(() => {
+                        $('.cta-btn').text('Save My Analysis');
+                        $('.cta-section').removeClass('success-animation');
+                    }, 3000);
+                },
+                error: function() {
+                    console.error('Error submitting repayment analysis');
+                    $('.cta-btn').prop('disabled', false).text('Save My Analysis');
+                    alert('There was an error saving your analysis. Please try again.');
+                }
             });
         }
 
         $(document).ready(function () {
             updateProgress(1);
-            $('.btn-next').click(function() {
-                if ($('#step3').hasClass('active')) {
-                    submitPersonalDetails();
+
+            $('input[type="text"]').on('blur', function () {
+                if (this.name.includes('Amount')) {
+                    let value = this.value.replace(/[^0-9.-]+/g, '');
+                    if (value && !isNaN(parseFloat(value))) {
+                        this.value = '$' + parseFloat(value).toLocaleString();
+                    } else if (value === '' || value === '0') {
+                        this.value = '';
+                    }
+                }
+            });
+
+            $('input[type="number"]').on('blur', function () {
+                if (this.value) {
+                    this.value = parseFloat(this.value).toFixed(this.step === '0.01' ? 2 : 0);
                 }
             });
         });
     </script>
 </body>
-</html> 
+</html>
+
+
+

@@ -5,66 +5,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Loan Comparison Calculator - Australia</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
         }
 
-        body {
-            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-            color: #333;
+        .loan-comparison-body {
+            background: white;
+            color: #1a202c;
             line-height: 1.6;
             padding: 20px;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 900px;
+        .loan-comparison-container {
+            max-width: 1000px;
             margin: 0 auto;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .loan-comparison-header {
+            background: #091427;
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
             overflow: hidden;
         }
 
-        header {
-            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
-            color: white;
-            text-align: center;
-            padding: 25px 20px;
+        .loan-comparison-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="50" cy="10" r="0.5" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
         }
 
-        header h1 {
-            font-weight: 600;
-            margin-bottom: 10px;
-            font-size: 1.8rem;
+        .loan-comparison-header h1 {
+            font-weight: 700;
+            margin-bottom: 15px;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
         }
 
-        header p {
-            opacity: 0.9;
-            font-weight: 300;
+        .loan-comparison-header p {
+            opacity: 0.95;
+            font-weight: 400;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
         }
 
         .progress-bar {
             display: flex;
             justify-content: space-between;
-            padding: 25px 40px;
+            padding: 30px 50px;
             position: relative;
+            background: #f8fafc;
         }
 
         .progress-line {
             position: absolute;
             top: 50%;
-            left: 40px;
-            right: 40px;
-            height: 4px;
-            background: #e0e0e0;
+            left: 50px;
+            right: 50px;
+            height: 3px;
+            background: #e2e8f0;
             transform: translateY(-50%);
             z-index: 1;
+            border-radius: 2px;
+            --progress-width: 0%;
+            overflow: hidden;
         }
 
         .progress-line::before {
@@ -73,57 +97,85 @@
             left: 0;
             top: 0;
             height: 100%;
-            width: 33%;
-            background: #3498db;
+            width: var(--progress-width);
+            background: #091427;
+            border-radius: 2px;
             z-index: 2;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(9, 20, 39, 0.3);
+        }
+
+        .progress-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: var(--progress-width);
+            background: rgba(9, 20, 39, 0.3);
+            border-radius: 2px;
+            z-index: 1;
+            filter: blur(2px);
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .step {
-            width: 40px;
-            height: 40px;
+            width: 50px;
+            height: 50px;
             border-radius: 50%;
             background: white;
-            border: 3px solid #e0e0e0;
+            border: 3px solid #091427;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #777;
+            color: #64748b;
             font-weight: 600;
             position: relative;
             z-index: 3;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
         }
 
         .step.active {
-            border-color: #3498db;
-            color: #3498db;
-            background: #e3f2fd;
+            border-color: #091427;
+            color: #091427;
+            background: #f0f4ff;
+            transform: scale(1.15);
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
         }
 
         .step.completed {
-            background: #3498db;
+            background: #091427;
             color: white;
-            border-color: #3498db;
+            border-color: #091427;
+            box-shadow: 0 6px 20px rgba(9, 20, 39, 0.4);
+            transform: scale(1.05);
+        }
+
+        .step:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
         }
 
         .form-container {
-            padding: 30px;
+            padding: 40px;
         }
 
         .form-step {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeInUp 0.6s ease;
         }
 
         .form-step.active {
             display: block;
         }
 
-        @keyframes fadeIn {
+        @keyframes fadeInUp {
             from {
                 opacity: 0;
-                transform: translateY(20px);
+                transform: translateY(30px);
             }
-
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -132,77 +184,114 @@
 
         .step-title {
             text-align: center;
-            margin-bottom: 30px;
-            color: #2c3e50;
-            font-weight: 600;
-            font-size: 1.4rem;
+            margin-bottom: 40px;
+            color: #1a202c;
+            font-weight: 700;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .step-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: #091427;
+            border-radius: 2px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
         }
 
         label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-            color: #2c3e50;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 18px;
         }
 
-        input,
-        select,
-        textarea {
+        .loan-comparison-input,
+        .loan-comparison-select,
+        .loan-comparison-textarea {
             width: 100%;
-            padding: 14px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
             font-size: 16px;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            background: #f8fafc;
         }
 
-        input:focus,
-        select:focus,
-        textarea:focus {
-            border-color: #3498db;
+        .loan-comparison-input:focus,
+        .loan-comparison-select:focus,
+        .loan-comparison-textarea:focus {
+            border-color: #091427;
             outline: none;
-            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+            box-shadow: 0 0 0 4px rgba(9, 20, 39, 0.1);
+            background: white;
         }
 
         .btn-group {
             display: flex;
             justify-content: space-between;
-            margin-top: 30px;
+            margin-top: 40px;
+            gap: 20px;
         }
 
         .btn {
-            padding: 12px 25px;
+            padding: 16px 32px;
             border: none;
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
         }
 
         .btn-prev {
-            background: #f1f1f1;
-            color: #333;
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
         }
 
         .btn-prev:hover {
-            background: #e0e0e0;
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
         }
 
         .btn-next,
         .btn-submit {
-            background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+            background: #091427;
             color: white;
         }
 
         .btn-next:hover,
         .btn-submit:hover {
             transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 8px 25px rgba(9, 20, 39, 0.3);
         }
 
         .btn:disabled {
@@ -212,153 +301,402 @@
         }
 
         .success-message {
-            background: #e8f5e9;
-            color: #2e7d32;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
             text-align: center;
-            font-weight: 500;
+            font-weight: 600;
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.2);
         }
 
+        /* Results Page Styles */
         .result-card {
-            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            background: #091427;
             color: white;
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 20px;
+            border-radius: 20px;
+            padding: 40px;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(9, 20, 39, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
         }
 
         .result-card h3 {
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             text-align: center;
-            font-size: 1.5rem;
+            font-size: 18px;
+            font-weight: 700;
+            position: relative;
+            z-index: 1;
         }
 
         .result-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+            position: relative;
+            z-index: 1;
         }
 
         .result-item {
             background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(10px);
-            border-radius: 8px;
-            padding: 15px;
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 25px;
             text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .result-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
         }
 
         .result-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin: 10px 0;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px 0;
             color: #fff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .result-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
+            font-size: 18px;
+            opacity: 0.95;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .section-title {
-            margin: 25px 0 15px;
-            color: #2c3e50;
-            font-size: 1.2rem;
-            font-weight: 600;
+            margin: 40px 0 25px;
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            position: relative;
+            padding-left: 20px;
         }
 
-        .comparison-table {
+        .section-title::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 30px;
+            background: #091427;
+            border-radius: 3px;
+        }
+
+        .growth-breakdown {
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .breakdown-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             margin-top: 20px;
-            background: white;
-            border-radius: 8px;
+            border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
         }
 
-        .comparison-table th,
-        .comparison-table td {
-            padding: 15px;
+        .breakdown-table th,
+        .breakdown-table td {
+            padding: 18px 20px;
             text-align: left;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 18px;
         }
 
-        .comparison-table th {
-            background: #3498db;
+        .breakdown-table th {
+            background: #091427;
             color: white;
             font-weight: 600;
+            font-size: 18px;
         }
 
-        .comparison-table tr:nth-child(even) {
-            background: #f8f9fa;
+        .breakdown-table tr:nth-child(even) {
+            background: #f8fafc;
         }
 
-        .comparison-table tr:hover {
-            background: #e3f2fd;
+        .breakdown-table tr:hover {
+            background: #f0f4ff;
+            transform: scale(1.01);
+            transition: all 0.2s ease;
         }
 
-        .winner {
-            background: #e8f5e9 !important;
-            border-left: 4px solid #27ae60;
+        .breakdown-table tr:last-child {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            font-weight: 700;
         }
 
-        .loan-details {
+        .breakdown-table tr:last-child:hover {
+            background: linear-gradient(135deg, #B8833A, #A67530);
+        }
+
+        .growth-chart {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
         }
 
-        .loan-card {
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            padding: 20px;
-            background: #f8f9fa;
+        .chart-card {
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 30px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
 
-        .loan-card h4 {
-            color: #3498db;
-            margin-bottom: 15px;
+        .chart-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #091427;
+        }
+
+        .chart-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border-color: #091427;
+        }
+
+        .chart-card h4 {
+            color: #091427;
+            margin-bottom: 20px;
             text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
         }
 
-        .loan-card.winner {
-            border-color: #27ae60;
-            background: #e8f5e9;
+        .chart-card p {
+            margin: 12px 0;
+            color: #4a5568;
+            font-weight: 500;
+            font-size: 18px;
         }
 
-        .loan-card.winner h4 {
-            color: #27ae60;
+        .chart-card p strong {
+            color: #2d3748;
         }
 
-        .savings-highlight {
-            background: #e3f2fd;
-            padding: 20px;
-            border-radius: 8px;
-            margin-top: 20px;
-            border-left: 4px solid #3498db;
+        .chart-card.highlight {
+            border-color: #D69B43;
+            background: linear-gradient(135deg, #fdf8f0 0%, #fcf5ec 100%);
+            transform: scale(1.02);
         }
 
-        @media (max-width: 600px) {
+        .chart-card.highlight::before {
+            background: linear-gradient(90deg, #D69B43, #B8833A);
+        }
+
+        .chart-card.highlight h4 {
+            color: #D69B43;
+        }
+
+        .growth-insights {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6f3ff 100%);
+            padding: 30px;
+            border-radius: 20px;
+            margin: 40px 0;
+            border-left: 6px solid #091427;
+            box-shadow: 0 10px 30px rgba(9, 20, 39, 0.1);
+        }
+
+        .growth-insights h4 {
+            margin-bottom: 20px;
+            color: #091427;
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .growth-insights ul {
+            padding-left: 25px;
+        }
+
+        .growth-insights li {
+            margin: 15px 0;
+            color: #4a5568;
+            font-weight: 500;
+            line-height: 1.7;
+            font-size: 18px;
+        }
+
+        .growth-insights strong {
+            color: #2d3748;
+        }
+
+        .cta-section {
+            margin: 40px 0;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .cta-section h3 {
+            margin-bottom: 20px;
+            color: #1a202c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cta-section p {
+            margin-bottom: 30px;
+            color: #64748b;
+            font-size: 18px;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .cta-btn {
+            background: linear-gradient(135deg, #D69B43, #B8833A);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(214, 155, 67, 0.3);
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(214, 155, 67, 0.4);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            cursor: pointer;
+            transform: scale(1.2);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .required-field::after {
+            content: " *";
+            color: #091427;
+            font-weight: bold;
+        }
+
+        small {
+            color: #64748b;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .loan-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            background: #f8fafc;
+        }
+
+        .loan-section h3 {
+            color: #091427;
+            margin-bottom: 20px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            border-bottom: 2px solid #D69B43;
+            padding-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .loan-comparison-container {
+                margin: 10px;
+                border-radius: 16px;
+            }
+
+            .loan-comparison-header {
+                padding: 30px 20px;
+            }
+
+            .loan-comparison-header h1 {
+                font-size: 2rem;
+            }
+
             .progress-bar {
-                padding: 25px 20px;
+                padding: 25px 30px;
             }
 
             .progress-line {
-                left: 20px;
-                right: 20px;
+                left: 30px;
+                right: 30px;
             }
 
             .form-container {
-                padding: 20px;
+                padding: 25px;
             }
 
             .btn-group {
                 flex-direction: column;
-                gap: 10px;
+                gap: 15px;
             }
 
             .btn {
@@ -369,266 +707,294 @@
                 grid-template-columns: 1fr;
             }
 
-            .loan-details {
+            .growth-chart {
                 grid-template-columns: 1fr;
             }
 
-            .comparison-table {
+            .breakdown-table {
                 font-size: 0.9rem;
+            }
+
+            .breakdown-table th,
+            .breakdown-table td {
+                padding: 15px 12px;
+            }
+
+            .cta-buttons {
+                flex-direction: column;
+            }
+
+            .cta-btn {
+                width: 100%;
             }
         }
     </style>
 </head>
 
-<body>
-    <div class="container">
-        <header>
+<body class="loan-comparison-body">
+    <div class="loan-comparison-container">
+        <header class="loan-comparison-header">
             <h1>Loan Comparison Calculator</h1>
-            <p>Compare different loan options to find the best deal for you</p>
+            <p>Compare different loan options to find the best deal for your needs*</p>
         </header>
 
         <div class="progress-bar">
             <div class="progress-line"></div>
-            <div class="step active">1</div>
-            <div class="step">2</div>
-            <div class="step">3</div>
+            <div class="step active" data-step="1">1</div>
+            <div class="step" data-step="2">2</div>
+            <div class="step" data-step="3">3</div>
         </div>
 
         <!-- Step 1: Loan Details -->
         <div class="form-container">
             <div class="form-step active" id="step1">
                 <h2 class="step-title">Compare Your Loan Options</h2>
-                <form id="comparisonForm">
-                    <div class="form-group">
-                        <label>Loan Amount:</label>
-                        <input type="text" name="loanAmount" value="$500,000" required>
-                        <small style="color: #666;">Total amount you want to borrow</small>
+                <form id="loanForm">
+                    <div class="loan-section">
+                        <h3>🏦 Loan Option A</h3>
+                        <div class="form-group">
+                            <label>💰 Loan Amount:</label>
+                            <input type="text" name="loanAmountA" placeholder="$400,000" required>
+                            <small>Amount you want to borrow</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>📊 Interest Rate (% p.a.):</label>
+                            <input type="number" name="interestRateA" placeholder="6.5" step="0.01" required>
+                            <small>Annual interest rate offered</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>⏰ Loan Term (years):</label>
+                            <input type="number" name="loanTermA" placeholder="30" min="1" max="40" required>
+                            <small>Length of the loan in years</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>💵 Application Fees:</label>
+                            <input type="text" name="applicationFeesA" placeholder="$600" required>
+                            <small>Upfront fees for loan application</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>🔄 Loan Type:</label>
+                            <select name="loanTypeA" required>
+                                <option value="principal-interest" selected>Principal & Interest</option>
+                                <option value="interest-only">Interest Only (5 years)</option>
+                            </select>
+                        </div>
                     </div>
 
-                    <div class="form-group">
-                        <label>Loan Term (years):</label>
-                        <select name="loanTerm" required>
-                            <option value="30" selected>30 years</option>
-                            <option value="25">25 years</option>
-                            <option value="20">20 years</option>
-                            <option value="15">15 years</option>
-                        </select>
-                    </div>
+                    <div class="loan-section">
+                        <h3>🏛️ Loan Option B</h3>
+                        <div class="form-group">
+                            <label>💰 Loan Amount:</label>
+                            <input type="text" name="loanAmountB" placeholder="$400,000" required>
+                            <small>Amount you want to borrow</small>
+                        </div>
 
-                    <h3 class="section-title">Loan Option 1</h3>
-                    <div class="form-group">
-                        <label>Loan Type:</label>
-                        <select name="loanType1" required>
-                            <option value="variable" selected>Variable Rate</option>
-                            <option value="fixed">Fixed Rate</option>
-                            <option value="split">Split Loan</option>
-                        </select>
-                    </div>
+                        <div class="form-group">
+                            <label>📊 Interest Rate (% p.a.):</label>
+                            <input type="number" name="interestRateB" placeholder="6.8" step="0.01" required>
+                            <small>Annual interest rate offered</small>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Interest Rate (%):</label>
-                        <input type="number" name="interestRate1" value="5.5" step="0.1" required>
-                    </div>
+                        <div class="form-group">
+                            <label>⏰ Loan Term (years):</label>
+                            <input type="number" name="loanTermB" placeholder="30" min="1" max="40" required>
+                            <small>Length of the loan in years</small>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Loan Features:</label>
-                        <select name="features1" required>
-                            <option value="basic" selected>Basic (No Offset/Redraw)</option>
-                            <option value="offset">Offset Account</option>
-                            <option value="redraw">Redraw Facility</option>
-                            <option value="both">Offset + Redraw</option>
-                        </select>
-                    </div>
+                        <div class="form-group">
+                            <label>💵 Application Fees:</label>
+                            <input type="text" name="applicationFeesB" placeholder="$0" required>
+                            <small>Upfront fees for loan application</small>
+                        </div>
 
-                    <div class="form-group">
-                        <label>Monthly Fees:</label>
-                        <input type="text" name="monthlyFees1" value="$0" required>
-                        <small style="color: #666;">Monthly account or package fees</small>
-                    </div>
-
-                    <h3 class="section-title">Loan Option 2</h3>
-                    <div class="form-group">
-                        <label>Loan Type:</label>
-                        <select name="loanType2" required>
-                            <option value="variable">Variable Rate</option>
-                            <option value="fixed" selected>Fixed Rate</option>
-                            <option value="split">Split Loan</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Interest Rate (%):</label>
-                        <input type="number" name="interestRate2" value="5.2" step="0.1" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Loan Features:</label>
-                        <select name="features2" required>
-                            <option value="basic">Basic (No Offset/Redraw)</option>
-                            <option value="offset" selected>Offset Account</option>
-                            <option value="redraw">Redraw Facility</option>
-                            <option value="both">Offset + Redraw</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Monthly Fees:</label>
-                        <input type="text" name="monthlyFees2" value="$10" required>
-                        <small style="color: #666;">Monthly account or package fees</small>
+                        <div class="form-group">
+                            <label>🔄 Loan Type:</label>
+                            <select name="loanTypeB" required>
+                                <option value="principal-interest" selected>Principal & Interest</option>
+                                <option value="interest-only">Interest Only (5 years)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="btn-group">
                         <div></div>
-                        <button type="button" class="btn btn-next" onclick="calculateComparison()">Compare Loans</button>
+                        <button type="button" class="btn btn-next" onclick="compareLoans()">Compare Loans</button>
                     </div>
                 </form>
             </div>
 
             <!-- Step 2: Contact Details -->
             <div class="form-step" id="step2">
-                <h2 class="step-title">Get Your Comparison Results</h2>
+                <h2 class="step-title">Get Your Comparison Report</h2>
                 <div class="success-message">
-                    ✅ Your loan comparison has been calculated successfully!
+                    ✓ Your loan comparison has been completed successfully!
                 </div>
                 <p style="text-align: center; margin-bottom: 30px;">
-                    Please provide your details to receive your personalized loan comparison analysis
+                    Before you can access your detailed comparison report, please provide us with your details
                 </p>
                 <form id="contactForm">
                     <div class="form-group">
-                        <label>First Name:</label>
+                        <label class="required-field">First Name:</label>
                         <input type="text" name="firstName" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Last Name:</label>
+                        <label class="required-field">Last Name:</label>
                         <input type="text" name="lastName" required>
                     </div>
                     
                     <div class="form-group">
-                        <label>Phone Number:</label>
-                        <input type="tel" name="phone" required>
+                        <label class="required-field">Phone Number:</label>
+                        <input type="tel" name="phone" required 
+                               pattern="^(\+61|0)[2-9]\d{8}$|^(\+61|0)4\d{8}$" 
+                               placeholder="e.g., 0412 345 678 or +61 412 345 678"
+                               title="Please enter a valid Australian phone number (mobile: 04xx xxx xxx or landline: 0x xxxx xxxx)"
+                               id="phoneInput">
+                        <small id="phoneError" class="error-message" style="color: #e53e3e; display: none;">Please enter a valid Australian phone number</small>
                     </div>
                     
                     <div class="form-group">
-                        <label>Email Address:</label>
+                        <label class="required-field">Email Address:</label>
                         <input type="email" name="email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="communicationsConsent2" name="communicationsConsent" required>
+                            <label for="communicationsConsent2" class="required-field">I agree to receive other communications from Liviti Property, and agree to their <a href="https://liviti.com.au/privacy-policy/" target="_blank" style="color: #091427; text-decoration: underline;">privacy policy</a> and <a href="https://liviti.com.au/terms-conditions/" target="_blank" style="color: #091427; text-decoration: underline;">terms and conditions</a></label>
+                        </div>
                     </div>
 
                     <div class="btn-group">
                         <button type="button" class="btn btn-prev" onclick="prevStep(1)">Previous</button>
-                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Analysis</button>
+                        <button type="button" class="btn btn-submit" onclick="submitContact()">Get My Comparison</button>
                     </div>
                 </form>
             </div>
 
             <!-- Step 3: Results -->
             <div class="form-step" id="step3">
-                <h2 class="step-title">Your Loan Comparison Results</h2>
+                <h2 class="step-title">Your Loan Comparison Analysis</h2>
 
+                <!-- Success Celebration -->
+                <div class="success-message">
+                    🎉 Your loan comparison analysis is complete!
+                </div>
+
+                <!-- Main Results Card -->
                 <div class="result-card">
-                    <h3>Comparison Summary</h3>
+                    <h3>💰 Loan Comparison Summary</h3>
                     <div class="result-grid">
                         <div class="result-item">
                             <div class="result-label">Best Option</div>
-                            <div class="result-value" id="bestOption">Option 1</div>
-                        </div>
-                        <div class="result-item">
-                            <div class="result-label">Total Savings</div>
-                            <div class="result-value" id="totalSavings">$0</div>
+                            <div class="result-value" id="bestOptionResult">Loan A</div>
                         </div>
                         <div class="result-item">
                             <div class="result-label">Monthly Difference</div>
-                            <div class="result-value" id="monthlyDifference">$0</div>
+                            <div class="result-value" id="monthlyDifferenceResult">$0</div>
                         </div>
                         <div class="result-item">
-                            <div class="result-label">Interest Savings</div>
-                            <div class="result-value" id="interestSavings">$0</div>
+                            <div class="result-label">Total Savings</div>
+                            <div class="result-value" id="totalSavingsResult">$0</div>
+                        </div>
+                        <div class="result-item">
+                            <div class="result-label">Interest Difference</div>
+                            <div class="result-value" id="interestDifferenceResult">$0</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="loan-details" id="loanDetails">
-                    <!-- Loan cards will be populated here -->
+                <div class="growth-chart" id="comparisonChart">
+                    <!-- Comparison cards will be populated here -->
                 </div>
 
-                <div class="comparison-table-container">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Detailed Comparison</h3>
-                    <table class="comparison-table">
+                <!-- Comparison Table -->
+                <div class="growth-breakdown">
+                    <h3 class="section-title">📊 Detailed Comparison</h3>
+                    <table class="breakdown-table">
                         <thead>
                             <tr>
                                 <th>Feature</th>
-                                <th>Loan Option 1</th>
-                                <th>Loan Option 2</th>
+                                <th>Loan Option A</th>
+                                <th>Loan Option B</th>
                                 <th>Difference</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
-                                <td>Monthly Repayment</td>
-                                <td id="monthly1">$2,800</td>
-                                <td id="monthly2">$2,700</td>
-                                <td id="monthlyDiff">$100</td>
+                                <td>Interest Rate</td>
+                                <td id="rateABreakdown">6.5%</td>
+                                <td id="rateBBreakdown">6.8%</td>
+                                <td id="rateDifferenceBreakdown">-0.3%</td>
+                            </tr>
+                            <tr>
+                                <td>Monthly Payment</td>
+                                <td id="paymentABreakdown">$0</td>
+                                <td id="paymentBBreakdown">$0</td>
+                                <td id="paymentDifferenceBreakdown">$0</td>
                             </tr>
                             <tr>
                                 <td>Total Interest</td>
-                                <td id="interest1">$0</td>
-                                <td id="interest2">$0</td>
-                                <td id="interestDiff">$0</td>
+                                <td id="interestABreakdown">$0</td>
+                                <td id="interestBBreakdown">$0</td>
+                                <td id="interestSavingsBreakdown">$0</td>
+                            </tr>
+                            <tr>
+                                <td>Application Fees</td>
+                                <td id="feesABreakdown">$600</td>
+                                <td id="feesBBreakdown">$0</td>
+                                <td id="feesDifferenceBreakdown">$600</td>
                             </tr>
                             <tr>
                                 <td>Total Cost</td>
-                                <td id="total1">$0</td>
-                                <td id="total2">$0</td>
-                                <td id="totalDiff">$0</td>
-                            </tr>
-                            <tr>
-                                <td>Monthly Fees</td>
-                                <td id="fees1">$0</td>
-                                <td id="fees2">$10</td>
-                                <td id="feesDiff">$10</td>
-                            </tr>
-                            <tr>
-                                <td>Effective Rate</td>
-                                <td id="effective1">5.5%</td>
-                                <td id="effective2">5.2%</td>
-                                <td id="effectiveDiff">0.3%</td>
+                                <td id="totalABreakdown">$0</td>
+                                <td id="totalBBreakdown">$0</td>
+                                <td id="totalSavingsBreakdown">$0</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <div class="savings-highlight">
-                    <h4 style="margin-bottom: 10px; color: #3498db;">💡 Key Insights</h4>
+                <div class="growth-insights">
+                    <h4 style="margin-bottom: 10px; color: #D69B43;">💡 Key Insights</h4>
                     <ul style="padding-left: 20px;">
-                        <li><strong id="bestChoice">Option 1</strong> offers the best overall value</li>
-                        <li>You could save <strong id="savingsAmount">$0</strong> over the loan term</li>
-                        <li>Monthly payment difference: <strong id="paymentDiff">$0</strong></li>
-                        <li>Consider <strong id="recommendation">both options</strong> based on your needs</li>
+                        <li><strong id="bestLoanInsight">Loan A</strong> offers the better overall value</li>
+                        <li>Monthly payment difference: <strong id="monthlyDiffInsight">$0</strong></li>
+                        <li>Total interest savings over <strong id="loanTermInsight">30</strong> years: <strong id="interestSavingsInsight">$0</strong></li>
+                        <li>Total cost difference including fees: <strong id="totalDiffInsight">$0</strong></li>
+                        <li id="recommendationInsight">Consider the loan with lower total cost for maximum savings</li>
                     </ul>
                 </div>
 
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-                    <h3 style="margin-bottom: 15px; color: #2c3e50;">Next Steps</h3>
-                    <p style="margin-bottom: 15px;">
-                        <strong>Thank you for your enquiry!</strong> One of our loan specialists will contact you within
-                        24 hours to discuss your loan options.
-                    </p>
+                <!-- Call to Action Section -->
+                <div class="cta-section">
+                    <h3>🏠 Ready to Choose Your Loan?</h3>
                     <p>
-                        <strong>What happens next:</strong>
-                    <ul style="padding-left: 20px; margin-top: 10px;">
-                        <li>Review your loan comparison results</li>
-                        <li>Discuss your specific needs and preferences</li>
-                        <li>Provide tailored loan recommendations</li>
-                        <li>Help you through the application process</li>
-                    </ul>
+                        Our expert mortgage brokers can help you secure the best loan deal and guide you through the application process. 
+                        Get personalized advice tailored to your Australian mortgage needs.
                     </p>
+                    <div class="cta-buttons">
+                        <button type="button" class="cta-btn">
+                            💰 I need help with my Loan
+                        </button>
+                       <a href="https://liviti.com.au/book-a-call/" target="_blank"> <button type="button" class="cta-btn">
+                            📈 Mortgage Consultation
+                        </button></a>
+                    </div>
                 </div>
 
-                <div class="btn-group" style="margin-top: 30px;">
-                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">Go Back</button>
-                    <button type="button" class="btn" style="background: #3498db; color: white;"
+                <!-- Action Buttons -->
+                <div class="btn-group" style="margin-top: 40px;">
+                    <button type="button" class="btn btn-prev" onclick="prevStep(2)">
+                        ← Go Back
+                    </button>
+                    <button type="button" class="btn" style="background: #091427; color: white;"
                         onclick="location.reload()">
-                        Start Over
+                        🔄 Start Over
                     </button>
                 </div>
             </div>
@@ -636,7 +1002,7 @@
     </div>
 
     <script>
-        let comparisonData = null;
+        let loanData = null;
 
         function nextStep(step) {
             $('#step' + (step - 1)).removeClass('active');
@@ -657,100 +1023,189 @@
         function updateProgress(currentStep) {
             $('.step').removeClass('active completed');
             
+            // Mark previous steps as completed
             for (let i = 1; i < currentStep; i++) {
                 $('.step').eq(i - 1).addClass('completed');
             }
             
+            // Mark current step as active
             $('.step').eq(currentStep - 1).addClass('active');
             
-            const progressWidth = (currentStep - 1) * 33.33;
-            $('.progress-line::before').css('width', progressWidth + '%');
+            // Update progress line width based on current step
+            let progressWidth = 0;
+            if (currentStep === 1) progressWidth = 0;
+            else if (currentStep === 2) progressWidth = 50;
+            else if (currentStep === 3) progressWidth = 100;
+            
+            $('.progress-line').css('--progress-width', progressWidth + '%');
         }
 
-        function calculateComparison() {
-            const formData = $('#comparisonForm').serializeArray();
+        function compareLoans() {
+            // Validate form first
+            var form = document.getElementById('loanForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const formData = $('#loanForm').serializeArray();
             const data = {};
             
             $.each(formData, function(i, field) {
                 data[field.name] = field.value;
             });
 
-            // Parse numeric values
-            const loanAmount = parseFloat(data.loanAmount.replace(/[^0-9.-]+/g, ''));
-            const loanTerm = parseInt(data.loanTerm);
-            const interestRate1 = parseFloat(data.interestRate1);
-            const interestRate2 = parseFloat(data.interestRate2);
-            const monthlyFees1 = parseFloat(data.monthlyFees1.replace(/[^0-9.-]+/g, ''));
-            const monthlyFees2 = parseFloat(data.monthlyFees2.replace(/[^0-9.-]+/g, ''));
+            // Parse and validate numeric values for Loan A
+            const loanAmountA = data.loanAmountA ? parseFloat(data.loanAmountA.replace(/[^0-9.-]+/g, '')) : 0;
+            const interestRateA = data.interestRateA ? parseFloat(data.interestRateA) : 0;
+            const loanTermA = data.loanTermA ? parseInt(data.loanTermA) : 0;
+            const applicationFeesA = data.applicationFeesA ? parseFloat(data.applicationFeesA.replace(/[^0-9.-]+/g, '')) : 0;
 
-            // Calculate loan details for both options
-            const monthlyRate1 = interestRate1 / 100 / 12;
-            const monthlyRate2 = interestRate2 / 100 / 12;
-            const totalPayments = loanTerm * 12;
+            // Additional validation for Loan A values
+            if (!data.loanAmountA || isNaN(loanAmountA) || loanAmountA <= 0) {
+                alert('Please enter a valid loan amount for Loan A.');
+                return;
+            }
+            if (!data.interestRateA || isNaN(interestRateA) || interestRateA <= 0 || interestRateA > 30) {
+                alert('Please enter a valid interest rate for Loan A between 0.1% and 30%.');
+                return;
+            }
+            if (!data.loanTermA || isNaN(loanTermA) || loanTermA <= 0 || loanTermA > 40) {
+                alert('Please enter a valid loan term for Loan A between 1 and 40 years.');
+                return;
+            }
+            if (data.applicationFeesA && (isNaN(applicationFeesA) || applicationFeesA < 0)) {
+                alert('Please enter a valid application fee amount for Loan A.');
+                return;
+            }
 
-            // Calculate monthly payments
-            const monthlyPayment1 = (loanAmount * monthlyRate1 * Math.pow(1 + monthlyRate1, totalPayments)) / 
-                                  (Math.pow(1 + monthlyRate1, totalPayments) - 1);
-            const monthlyPayment2 = (loanAmount * monthlyRate2 * Math.pow(1 + monthlyRate2, totalPayments)) / 
-                                  (Math.pow(1 + monthlyRate2, totalPayments) - 1);
+            // Parse and validate numeric values for Loan B
+            const loanAmountB = data.loanAmountB ? parseFloat(data.loanAmountB.replace(/[^0-9.-]+/g, '')) : 0;
+            const interestRateB = data.interestRateB ? parseFloat(data.interestRateB) : 0;
+            const loanTermB = data.loanTermB ? parseInt(data.loanTermB) : 0;
+            const applicationFeesB = data.applicationFeesB ? parseFloat(data.applicationFeesB.replace(/[^0-9.-]+/g, '')) : 0;
 
-            // Calculate total interest
-            const totalInterest1 = (monthlyPayment1 * totalPayments) - loanAmount;
-            const totalInterest2 = (monthlyPayment2 * totalPayments) - loanAmount;
+            // Additional validation for Loan B values
+            if (!data.loanAmountB || isNaN(loanAmountB) || loanAmountB <= 0) {
+                alert('Please enter a valid loan amount for Loan B.');
+                return;
+            }
+            if (!data.interestRateB || isNaN(interestRateB) || interestRateB <= 0 || interestRateB > 30) {
+                alert('Please enter a valid interest rate for Loan B between 0.1% and 30%.');
+                return;
+            }
+            if (!data.loanTermB || isNaN(loanTermB) || loanTermB <= 0 || loanTermB > 40) {
+                alert('Please enter a valid loan term for Loan B between 1 and 40 years.');
+                return;
+            }
+            if (data.applicationFeesB && (isNaN(applicationFeesB) || applicationFeesB < 0)) {
+                alert('Please enter a valid application fee amount for Loan B.');
+                return;
+            }
+
+            // Calculate monthly payments for both loans
+            const monthlyRateA = interestRateA / 100 / 12;
+            const monthlyRateB = interestRateB / 100 / 12;
+            const monthsA = loanTermA * 12;
+            const monthsB = loanTermB * 12;
+
+            // Calculate monthly payment using standard loan formula (with zero interest rate protection)
+            let monthlyPaymentA, monthlyPaymentB;
+            
+            if (monthlyRateA === 0) {
+                // If interest rate is 0%, simple division
+                monthlyPaymentA = loanAmountA / monthsA;
+            } else {
+                const denomA = Math.pow(1 + monthlyRateA, monthsA) - 1;
+                if (denomA === 0) {
+                    monthlyPaymentA = loanAmountA / monthsA;
+                } else {
+                    monthlyPaymentA = loanAmountA * (monthlyRateA * Math.pow(1 + monthlyRateA, monthsA)) / denomA;
+                }
+            }
+            
+            if (monthlyRateB === 0) {
+                // If interest rate is 0%, simple division
+                monthlyPaymentB = loanAmountB / monthsB;
+            } else {
+                const denomB = Math.pow(1 + monthlyRateB, monthsB) - 1;
+                if (denomB === 0) {
+                    monthlyPaymentB = loanAmountB / monthsB;
+                } else {
+                    monthlyPaymentB = loanAmountB * (monthlyRateB * Math.pow(1 + monthlyRateB, monthsB)) / denomB;
+                }
+            }
+
+            // Calculate total payments and interest
+            const totalPaymentsA = monthlyPaymentA * monthsA;
+            const totalPaymentsB = monthlyPaymentB * monthsB;
+            const totalInterestA = totalPaymentsA - loanAmountA;
+            const totalInterestB = totalPaymentsB - loanAmountB;
 
             // Calculate total costs including fees
-            const totalFees1 = monthlyFees1 * totalPayments;
-            const totalFees2 = monthlyFees2 * totalPayments;
-            const totalCost1 = totalInterest1 + totalFees1;
-            const totalCost2 = totalInterest2 + totalFees2;
+            const totalCostA = totalPaymentsA + applicationFeesA;
+            const totalCostB = totalPaymentsB + applicationFeesB;
+
+            // Validate all calculated values to prevent NaN
+            if (isNaN(monthlyPaymentA) || isNaN(monthlyPaymentB) || isNaN(totalInterestA) || isNaN(totalInterestB)) {
+                alert('Error: Unable to calculate loan payments. Please check your input values.');
+                return;
+            }
+
+            // Calculate differences
+            const monthlyDifference = monthlyPaymentA - monthlyPaymentB;
+            const interestDifference = totalInterestA - totalInterestB;
+            const totalSavings = totalCostA - totalCostB;
 
             // Determine best option
-            const bestOption = totalCost1 <= totalCost2 ? 'Option 1' : 'Option 2';
-            const totalSavings = Math.abs(totalCost1 - totalCost2);
-            const monthlyDifference = Math.abs(monthlyPayment1 - monthlyPayment2);
-            const interestSavings = Math.abs(totalInterest1 - totalInterest2);
+            const bestOption = totalCostA < totalCostB ? 'Loan A' : 'Loan B';
 
-            comparisonData = {
-                loanAmount: loanAmount,
-                loanTerm: loanTerm,
-                option1: {
-                    type: data.loanType1,
-                    rate: interestRate1,
-                    features: data.features1,
-                    monthlyFees: monthlyFees1,
-                    monthlyPayment: monthlyPayment1,
-                    totalInterest: totalInterest1,
-                    totalFees: totalFees1,
-                    totalCost: totalCost1
-                },
-                option2: {
-                    type: data.loanType2,
-                    rate: interestRate2,
-                    features: data.features2,
-                    monthlyFees: monthlyFees2,
-                    monthlyPayment: monthlyPayment2,
-                    totalInterest: totalInterest2,
-                    totalFees: totalFees2,
-                    totalCost: totalCost2
-                },
-                comparison: {
-                    bestOption: bestOption,
-                    totalSavings: totalSavings,
-                    monthlyDifference: monthlyDifference,
-                    interestSavings: interestSavings
-                }
+            loanData = {
+                loanAmountA: loanAmountA,
+                interestRateA: interestRateA,
+                loanTermA: loanTermA,
+                applicationFeesA: applicationFeesA,
+                monthlyPaymentA: monthlyPaymentA,
+                totalInterestA: totalInterestA,
+                totalCostA: totalCostA,
+                
+                loanAmountB: loanAmountB,
+                interestRateB: interestRateB,
+                loanTermB: loanTermB,
+                applicationFeesB: applicationFeesB,
+                monthlyPaymentB: monthlyPaymentB,
+                totalInterestB: totalInterestB,
+                totalCostB: totalCostB,
+                
+                monthlyDifference: monthlyDifference,
+                interestDifference: interestDifference,
+                totalSavings: totalSavings,
+                bestOption: bestOption,
+                
+                loanTypeA: data.loanTypeA,
+                loanTypeB: data.loanTypeB
             };
 
             nextStep(2);
         }
 
         function submitContact() {
+            // Get the form element
+            var form = document.getElementById('contactForm');
+            
+            // Check if the form is valid
+            if (!form.checkValidity()) {
+                // Trigger HTML5 validation display
+                form.reportValidity();
+                return;
+            }
+            
             var contactData = $('#contactForm').serialize();
             
             $('#step2 button').prop('disabled', true).text('Submitting...');
             
             $.ajax({
-                url: 'https://webhook.site/64539e37-bfd8-4b60-afc2-ad1f7eca529d',
+                url: 'https://hook.us1.make.com/p8vg8uwo4vga9xybg610czcmqc3c9ceq',
                 type: 'POST',
                 data: contactData,
                 success: function(response) {
@@ -764,65 +1219,112 @@
             });
         }
 
-        function showResults() {
-            if (comparisonData) {
-                // Update summary results
-                document.getElementById('bestOption').textContent = comparisonData.comparison.bestOption;
-                document.getElementById('totalSavings').textContent = '$' + Math.round(comparisonData.comparison.totalSavings).toLocaleString();
-                document.getElementById('monthlyDifference').textContent = '$' + Math.round(comparisonData.comparison.monthlyDifference).toLocaleString();
-                document.getElementById('interestSavings').textContent = '$' + Math.round(comparisonData.comparison.interestSavings).toLocaleString();
+        function formatCurrency(value) {
+            if (isNaN(value) || value === null || value === undefined || value === Infinity || value === -Infinity) {
+                return '$0';
+            }
+            const numValue = parseFloat(value);
+            if (isNaN(numValue)) {
+                return '$0';
+            }
+            return '$' + Math.round(Math.abs(numValue)).toLocaleString();
+        }
 
-                // Create loan detail cards
-                const loanDetailsHtml = `
-                    <div class="loan-card ${comparisonData.comparison.bestOption === 'Option 1' ? 'winner' : ''}">
-                        <h4>Loan Option 1</h4>
-                        <p><strong>Type:</strong> ${comparisonData.option1.type}</p>
-                        <p><strong>Rate:</strong> ${comparisonData.option1.rate}%</p>
-                        <p><strong>Features:</strong> ${comparisonData.option1.features}</p>
-                        <p><strong>Monthly Payment:</strong> $${Math.round(comparisonData.option1.monthlyPayment).toLocaleString()}</p>
-                        <p><strong>Total Interest:</strong> $${Math.round(comparisonData.option1.totalInterest).toLocaleString()}</p>
-                        <p><strong>Monthly Fees:</strong> $${comparisonData.option1.monthlyFees}</p>
+        function formatNumber(value) {
+            if (isNaN(value) || value === null || value === undefined || value === Infinity || value === -Infinity) {
+                return '0';
+            }
+            const numValue = parseFloat(value);
+            if (isNaN(numValue)) {
+                return '0';
+            }
+            return Math.round(numValue).toLocaleString();
+        }
+
+        function showResults() {
+            if (loanData) {
+                // Add success animation
+                document.querySelector('.result-card').classList.add('success-animation');
+                
+                // Update summary results with animation delay
+                setTimeout(() => {
+                    document.getElementById('bestOptionResult').textContent = loanData.bestOption || 'N/A';
+                }, 200);
+                setTimeout(() => {
+                    document.getElementById('monthlyDifferenceResult').textContent = formatCurrency(loanData.monthlyDifference);
+                }, 400);
+                setTimeout(() => {
+                    document.getElementById('totalSavingsResult').textContent = formatCurrency(loanData.totalSavings);
+                }, 600);
+                setTimeout(() => {
+                    document.getElementById('interestDifferenceResult').textContent = formatCurrency(loanData.interestDifference);
+                }, 800);
+
+                // Create comparison charts
+                const comparisonHtml = `
+                    <div class="chart-card ${loanData.bestOption === 'Loan A' ? 'highlight' : ''}">
+                        <h4>🏦 Loan Option A</h4>
+                        <p><strong>Interest Rate:</strong> ${loanData.interestRateA || 0}%</p>
+                        <p><strong>Monthly Payment:</strong> ${formatCurrency(loanData.monthlyPaymentA)}</p>
+                        <p><strong>Total Interest:</strong> ${formatCurrency(loanData.totalInterestA)}</p>
+                        <p><strong>Application Fees:</strong> ${formatCurrency(loanData.applicationFeesA)}</p>
+                        <p><strong>Total Cost:</strong> ${formatCurrency(loanData.totalCostA)}</p>
                     </div>
-                    <div class="loan-card ${comparisonData.comparison.bestOption === 'Option 2' ? 'winner' : ''}">
-                        <h4>Loan Option 2</h4>
-                        <p><strong>Type:</strong> ${comparisonData.option2.type}</p>
-                        <p><strong>Rate:</strong> ${comparisonData.option2.rate}%</p>
-                        <p><strong>Features:</strong> ${comparisonData.option2.features}</p>
-                        <p><strong>Monthly Payment:</strong> $${Math.round(comparisonData.option2.monthlyPayment).toLocaleString()}</p>
-                        <p><strong>Total Interest:</strong> $${Math.round(comparisonData.option2.totalInterest).toLocaleString()}</p>
-                        <p><strong>Monthly Fees:</strong> $${comparisonData.option2.monthlyFees}</p>
+                    <div class="chart-card ${loanData.bestOption === 'Loan B' ? 'highlight' : ''}">
+                        <h4>🏛️ Loan Option B</h4>
+                        <p><strong>Interest Rate:</strong> ${loanData.interestRateB || 0}%</p>
+                        <p><strong>Monthly Payment:</strong> ${formatCurrency(loanData.monthlyPaymentB)}</p>
+                        <p><strong>Total Interest:</strong> ${formatCurrency(loanData.totalInterestB)}</p>
+                        <p><strong>Application Fees:</strong> ${formatCurrency(loanData.applicationFeesB)}</p>
+                        <p><strong>Total Cost:</strong> ${formatCurrency(loanData.totalCostB)}</p>
+                    </div>
+                    <div class="chart-card">
+                        <h4>📊 Comparison Summary</h4>
+                        <p><strong>Best Option:</strong> ${loanData.bestOption || 'N/A'}</p>
+                        <p><strong>Monthly Difference:</strong> ${formatCurrency(loanData.monthlyDifference)}</p>
+                        <p><strong>Interest Difference:</strong> ${formatCurrency(loanData.interestDifference)}</p>
+                        <p><strong>Total Savings:</strong> ${formatCurrency(loanData.totalSavings)}</p>
                     </div>
                 `;
-                document.getElementById('loanDetails').innerHTML = loanDetailsHtml;
+                document.getElementById('comparisonChart').innerHTML = comparisonHtml;
 
-                // Update comparison table
-                document.getElementById('monthly1').textContent = '$' + Math.round(comparisonData.option1.monthlyPayment).toLocaleString();
-                document.getElementById('monthly2').textContent = '$' + Math.round(comparisonData.option2.monthlyPayment).toLocaleString();
-                document.getElementById('monthlyDiff').textContent = '$' + Math.round(comparisonData.comparison.monthlyDifference).toLocaleString();
-
-                document.getElementById('interest1').textContent = '$' + Math.round(comparisonData.option1.totalInterest).toLocaleString();
-                document.getElementById('interest2').textContent = '$' + Math.round(comparisonData.option2.totalInterest).toLocaleString();
-                document.getElementById('interestDiff').textContent = '$' + Math.round(comparisonData.comparison.interestSavings).toLocaleString();
-
-                document.getElementById('total1').textContent = '$' + Math.round(comparisonData.option1.totalCost).toLocaleString();
-                document.getElementById('total2').textContent = '$' + Math.round(comparisonData.option2.totalCost).toLocaleString();
-                document.getElementById('totalDiff').textContent = '$' + Math.round(comparisonData.comparison.totalSavings).toLocaleString();
-
-                document.getElementById('fees1').textContent = '$' + comparisonData.option1.monthlyFees;
-                document.getElementById('fees2').textContent = '$' + comparisonData.option2.monthlyFees;
-                document.getElementById('feesDiff').textContent = '$' + Math.abs(comparisonData.option1.monthlyFees - comparisonData.option2.monthlyFees);
-
-                document.getElementById('effective1').textContent = comparisonData.option1.rate + '%';
-                document.getElementById('effective2').textContent = comparisonData.option2.rate + '%';
-                document.getElementById('effectiveDiff').textContent = Math.abs(comparisonData.option1.rate - comparisonData.option2.rate).toFixed(1) + '%';
+                // Update breakdown table
+                document.getElementById('rateABreakdown').textContent = (loanData.interestRateA || 0) + '%';
+                document.getElementById('rateBBreakdown').textContent = (loanData.interestRateB || 0) + '%';
+                document.getElementById('rateDifferenceBreakdown').textContent = ((loanData.interestRateA || 0) - (loanData.interestRateB || 0)).toFixed(2) + '%';
+                
+                document.getElementById('paymentABreakdown').textContent = formatCurrency(loanData.monthlyPaymentA);
+                document.getElementById('paymentBBreakdown').textContent = formatCurrency(loanData.monthlyPaymentB);
+                document.getElementById('paymentDifferenceBreakdown').textContent = formatCurrency(loanData.monthlyDifference);
+                
+                document.getElementById('interestABreakdown').textContent = formatCurrency(loanData.totalInterestA);
+                document.getElementById('interestBBreakdown').textContent = formatCurrency(loanData.totalInterestB);
+                document.getElementById('interestSavingsBreakdown').textContent = formatCurrency(loanData.interestDifference);
+                
+                document.getElementById('feesABreakdown').textContent = formatCurrency(loanData.applicationFeesA);
+                document.getElementById('feesBBreakdown').textContent = formatCurrency(loanData.applicationFeesB);
+                document.getElementById('feesDifferenceBreakdown').textContent = formatCurrency((loanData.applicationFeesA || 0) - (loanData.applicationFeesB || 0));
+                
+                document.getElementById('totalABreakdown').textContent = formatCurrency(loanData.totalCostA);
+                document.getElementById('totalBBreakdown').textContent = formatCurrency(loanData.totalCostB);
+                document.getElementById('totalSavingsBreakdown').textContent = formatCurrency(loanData.totalSavings);
 
                 // Update insights
-                document.getElementById('bestChoice').textContent = comparisonData.comparison.bestOption;
-                document.getElementById('savingsAmount').textContent = '$' + Math.round(comparisonData.comparison.totalSavings).toLocaleString();
-                document.getElementById('paymentDiff').textContent = '$' + Math.round(comparisonData.comparison.monthlyDifference).toLocaleString();
+                document.getElementById('bestLoanInsight').textContent = loanData.bestOption || 'N/A';
+                document.getElementById('monthlyDiffInsight').textContent = formatCurrency(loanData.monthlyDifference);
+                document.getElementById('loanTermInsight').textContent = loanData.loanTermA || 0;
+                document.getElementById('interestSavingsInsight').textContent = formatCurrency(loanData.interestDifference);
+                document.getElementById('totalDiffInsight').textContent = formatCurrency(loanData.totalSavings);
                 
-                const recommendation = comparisonData.comparison.totalSavings < 10000 ? 'both options' : comparisonData.comparison.bestOption;
-                document.getElementById('recommendation').textContent = recommendation;
+                // Update recommendation
+                const recommendationElement = document.getElementById('recommendationInsight');
+                if (Math.abs(loanData.totalSavings) > 10000) {
+                    recommendationElement.textContent = `${loanData.bestOption} offers significant savings - highly recommended!`;
+                    recommendationElement.style.color = '#D69B43';
+                } else {
+                    recommendationElement.textContent = 'Both loans are quite similar - consider other factors like features and service';
+                    recommendationElement.style.color = '#f59e0b';
+                }
             }
         }
 
@@ -830,15 +1332,21 @@
             updateProgress(1);
 
             // Add input formatting for currency fields
-            $('input[name="loanAmount"], input[name="monthlyFees1"], input[name="monthlyFees2"]')
+            $('input[name="loanAmountA"], input[name="loanAmountB"], input[name="applicationFeesA"], input[name="applicationFeesB"]')
                 .on('blur', function () {
-                    this.value = '$' + parseFloat(this.value.replace(/[^0-9.-]+/g, '')).toLocaleString('en-AU', {
-                        minimumFractionDigits: 0,
-                        maximumFractionDigits: 0
-                    });
+                    const rawValue = this.value.replace(/[^0-9.-]+/g, '');
+                    if (rawValue && !isNaN(parseFloat(rawValue))) {
+                        this.value = '$' + parseFloat(rawValue).toLocaleString('en-AU', {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 0
+                        });
+                    } else if (rawValue === '' || rawValue === '0') {
+                        this.value = '';
+                    }
                 });
         });
     </script>
 </body>
 
-</html> 
+</html>
+
